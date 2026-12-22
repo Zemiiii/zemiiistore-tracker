@@ -101,7 +101,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
-              Live FX &amp; fee modeling with <span class="text-slate-200 font-medium">Supabase Cloud Sync</span> &amp; <span class="text-slate-200 font-medium">JSON Backup</span>. Blue inputs recalculate every tab instantly.
+              Live FX &amp; fee modeling with <span class="text-slate-200 font-medium">Supabase Cloud Sync</span> &amp; <span class="text-slate-200 font-medium">JSON Backup</span>. Pooled batch cashout math applied automatically.
             </p>
           </div>
         </div>
@@ -137,7 +137,7 @@
         </div>
       </div>
 
-      <!-- Global Top Bar — Configurable Rates & Fees (9 cells incl. auto MYR→IDR & default Eldorado %) -->
+      <!-- Global Top Bar — Configurable Rates & Fees -->
       <div class="mt-4 pt-4 border-t border-slate-800/90 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2.5">
         <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
           <label for="rateUsdMyr" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">USD → MYR (Mid)</label>
@@ -286,7 +286,7 @@
       </div>
     </div>
 
-    <!-- Custom Confirm Modal (No native alert/confirm) -->
+    <!-- Custom Confirm Modal -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div class="glass-card rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
         <h3 class="text-base font-bold text-white" id="confirmTitle">Confirm Action</h3>
@@ -340,8 +340,8 @@
     const DEFAULT_TRADES = {
       october: [
         { id: 'oct-1', name: 'Sample Skin #1 (Batch Head)', buyCur: 'IDR', buyPrice: 185000, platform: 'Eldorado (USD)', grossSell: 18.00, eldoradoFeePct: 15, batchFirst: true },
-        { id: 'oct-2', name: 'Sample Skin #2 (Batched)', buyCur: 'IDR', buyPrice: 150000, platform: 'Eldorado (USD)', grossSell: 15.50, eldoradoFeePct: 15, batchFirst: false },
-        { id: 'oct-3', name: 'Sample Skin #3 (Batched)', buyCur: 'MYR', buyPrice: 40.00, platform: 'Eldorado (USD)', grossSell: 16.99, eldoradoFeePct: 15, batchFirst: false },
+        { id: 'oct-2', name: 'Sample Skin #2 (Batched)', buyCur: 'IDR', buyPrice: 150000, platform: 'Eldorado (USD)', grossSell: 15.50, eldoradoFeePct: 15, batchFirst: true },
+        { id: 'oct-3', name: 'Sample Skin #3 (Batched)', buyCur: 'MYR', buyPrice: 40.00, platform: 'Eldorado (USD)', grossSell: 16.99, eldoradoFeePct: 15, batchFirst: true },
       ],
       november: [
         { id: 'nov-1', name: 'November Skin #1 (Batch Head)', buyCur: 'IDR', buyPrice: 200000, platform: 'Eldorado (USD)', grossSell: 22.00, eldoradoFeePct: 15, batchFirst: true },
@@ -392,9 +392,7 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zemiiistore_flip_tracker_v1');
-        if (!raw) {
-          return normalizeState({});
-        }
+        if (!raw) return normalizeState({});
         return normalizeState(JSON.parse(raw));
       } catch (err) {
         console.error('Failed to load state:', err);
@@ -512,7 +510,7 @@
         if (!silent) showToast('Pushed tracker data to Supabase Cloud.');
       } catch (err) {
         console.error('Supabase push failed:', err);
-        setCloudStatus('error', 'Offline / Local');
+        setCloudStatus('error', 'Sync Error');
         if (!silent) showToast(`Cloud push failed: ${err.message}`);
       }
     }
@@ -564,7 +562,7 @@
         if (!silent) showToast('Pulled latest tracker data from Supabase Cloud.');
       } catch (err) {
         console.error('Supabase pull failed:', err);
-        setCloudStatus('error', 'Offline / Local');
+        setCloudStatus('error', 'Sync Error');
         if (!silent) showToast(`Cloud pull failed: ${err.message}`);
       }
     }
@@ -576,9 +574,18 @@
       const val = Number.isFinite(n) ? n : 0;
       return val.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     }
-    function fmtUsd(n) { return '$' + fmtNum(n, 2); }
-    function fmtMyr(n) { return 'RM ' + fmtNum(n, 2); }
-    function fmtIdr(n) { return 'Rp ' + fmtNum(n, 0); }
+    function fmtUsd(n) {
+      const val = Number.isFinite(n) ? n : 0;
+      return (val < -0.005 ? '-$' : '$') + fmtNum(Math.abs(val), 2);
+    }
+    function fmtMyr(n) {
+      const val = Number.isFinite(n) ? n : 0;
+      return (val < -0.005 ? '-RM ' : 'RM ') + fmtNum(Math.abs(val), 2);
+    }
+    function fmtIdr(n) {
+      const val = Number.isFinite(n) ? n : 0;
+      return (val < -0.5 ? '-Rp ' : 'Rp ') + fmtNum(Math.abs(val), 0);
+    }
     function fmtPct(n) { return fmtNum(n, 2) + '%'; }
 
     let toastTimer = null;
@@ -616,14 +623,17 @@
     }
 
     // =========================================================================
-    // 4. CORE FINANCIAL CALCULATION ENGINE
+    // 4. CORE FINANCIAL CALCULATION ENGINE (POOLED BATCH MATH)
     // =========================================================================
     function getMyrToIdr() {
       const { usdToMyr, usdToIdr } = state.config;
       return usdToMyr > 0 ? usdToIdr / usdToMyr : 0;
     }
 
-    function calculateTrade(trade) {
+    // Computes per-row figures with NO false clamping to zero when flat fees apply.
+    // `applyFlat` controls whether this specific row carries the batch's flat Skrill fee & min bank fee floor
+    // (used for row display / CSV export). Batch totals ALWAYS pool non-local rows together accurately.
+    function calculateTrade(trade, applyFlat = false) {
       const cfg = state.config;
       const myrToIdr = getMyrToIdr();
       const buyPrice = Number(trade.buyPrice) || 0;
@@ -647,7 +657,6 @@
 
       const isEldorado = trade.platform === 'Eldorado (USD)';
       const isLocal = trade.platform === 'Local (MYR)';
-      const flatFee = trade.batchFirst ? cfg.skrillFlatFee : 0;
 
       let eldoradoNet = 0;
       let skrillFee = 0;
@@ -661,13 +670,16 @@
         finalCashCimb = grossSell;
       } else {
         eldoradoNet = isEldorado ? grossSell * (1 - eldoradoFeePct) : grossSell;
-        skrillFee = eldoradoNet > 0 ? (eldoradoNet * skrillPct + flatFee) : 0;
-        skrillBal = Math.max(0, eldoradoNet - skrillFee);
+        const pctSkrillFee = eldoradoNet * skrillPct;
+        const flatFee = (applyFlat && eldoradoNet > 0) ? cfg.skrillFlatFee : 0;
+        skrillFee = pctSkrillFee + flatFee;
+        skrillBal = eldoradoNet - skrillFee;
         skrillConvertedMyr = skrillBal * cfg.skrillFxRate;
-        bankFee = skrillConvertedMyr > 0
-          ? Math.max(skrillConvertedMyr * bankPct, flatFee === 0 ? 0 : cfg.minBankFee)
-          : 0;
-        finalCashCimb = Math.max(0, skrillConvertedMyr - bankFee);
+        const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
+        bankFee = applyFlat
+          ? Math.max(pctBankFee, cfg.minBankFee)
+          : pctBankFee;
+        finalCashCimb = skrillConvertedMyr - bankFee;
       }
 
       const trueProfitMyr = finalCashCimb - buyMyr;
@@ -691,38 +703,70 @@
 
     function summarizeMonth(monthKey) {
       const list = state.trades[monthKey] || [];
-      const totals = {
-        count: list.length,
-        capitalMyr: 0,
-        grossSellUsd: 0,
-        eldoradoNetUsd: 0,
-        skrillFeesUsd: 0,
-        skrillBalUsd: 0,
-        skrillConvertedMyr: 0,
-        bankFeesMyr: 0,
-        finalCashCimbMyr: 0,
-        trueProfitMyr: 0,
-        trueProfitUsd: 0,
-        roiPct: 0,
-      };
+      const cfg = state.config;
+      const myrToIdr = getMyrToIdr();
+      const skrillPct = cfg.skrillFeePct / 100;
+      const bankPct = cfg.bankFeePct / 100;
+
+      let capitalMyr = 0;
+      let grossSellUsd = 0;
+      let eldoradoNetUsd = 0;
+      let localCashMyr = 0;
+      let hasBatchFlag = false;
+
       list.forEach((t) => {
-        const c = calculateTrade(t);
-        totals.capitalMyr += c.buyMyr;
-        totals.grossSellUsd += t.platform === 'Local (MYR)' ? 0 : (Number(t.grossSell) || 0);
-        totals.eldoradoNetUsd += c.eldoradoNet;
-        totals.skrillFeesUsd += c.skrillFee;
-        totals.skrillBalUsd += c.skrillBal;
-        totals.skrillConvertedMyr += c.skrillConvertedMyr;
-        totals.bankFeesMyr += c.bankFee;
-        totals.finalCashCimbMyr += c.finalCashCimb;
-        totals.trueProfitMyr += c.trueProfitMyr;
-        totals.trueProfitUsd += c.trueProfitUsd;
+        const buyPrice = Number(t.buyPrice) || 0;
+        if (t.buyCur === 'IDR') capitalMyr += myrToIdr > 0 ? buyPrice / myrToIdr : 0;
+        else if (t.buyCur === 'MYR') capitalMyr += buyPrice;
+        else capitalMyr += buyPrice * cfg.usdToMyr;
+
+        const gross = Number(t.grossSell) || 0;
+        if (t.platform === 'Local (MYR)') {
+          localCashMyr += gross;
+        } else {
+          grossSellUsd += gross;
+          const eldoPct = t.platform === 'Eldorado (USD)' ? (Number(t.eldoradoFeePct) || 0) / 100 : 0;
+          eldoradoNetUsd += gross * (1 - eldoPct);
+          if (t.batchFirst) hasBatchFlag = true;
+        }
       });
-      totals.roiPct = totals.capitalMyr > 0 ? (totals.trueProfitMyr / totals.capitalMyr) * 100 : 0;
-      return totals;
+
+      // Pool non-local orders together so $1 flat fee & RM 16.41 min bank fee are applied ONCE per batch
+      const applyBatchFees = hasBatchFlag && eldoradoNetUsd > 0;
+      const skrillFeesUsd = eldoradoNetUsd > 0
+        ? (eldoradoNetUsd * skrillPct) + (applyBatchFees ? cfg.skrillFlatFee : 0)
+        : 0;
+      const skrillBalUsd = eldoradoNetUsd - skrillFeesUsd;
+      const skrillConvertedMyr = skrillBalUsd * cfg.skrillFxRate;
+      const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
+      const bankFeesMyr = applyBatchFees
+        ? Math.max(pctBankFee, cfg.minBankFee)
+        : pctBankFee;
+      const pooledCimbMyr = eldoradoNetUsd > 0 ? (skrillConvertedMyr - bankFeesMyr) : 0;
+      const finalCashCimbMyr = pooledCimbMyr + localCashMyr;
+
+      const trueProfitMyr = finalCashCimbMyr - capitalMyr;
+      const trueProfitUsd = cfg.usdToMyr > 0 ? trueProfitMyr / cfg.usdToMyr : 0;
+      const roiPct = capitalMyr > 0 ? (trueProfitMyr / capitalMyr) * 100 : 0;
+
+      return {
+        count: list.length,
+        capitalMyr,
+        grossSellUsd,
+        eldoradoNetUsd,
+        skrillFeesUsd,
+        skrillBalUsd,
+        skrillConvertedMyr: skrillConvertedMyr + localCashMyr,
+        bankFeesMyr,
+        finalCashCimbMyr,
+        trueProfitMyr,
+        trueProfitUsd,
+        roiPct,
+        hasBatchFlag,
+      };
     }
 
-    function calculateService(srv) {
+    function calculateService(srv, applyFlat = false) {
       const cfg = state.config;
       const grossSell = Number(srv.grossSell) || 0;
       const eldoradoFeePct = (Number(srv.eldoradoFeePct) || 0) / 100;
@@ -730,7 +774,6 @@
       const bankPct = cfg.bankFeePct / 100;
       const isEldorado = srv.platform === 'Eldorado (USD)';
       const isLocal = srv.platform === 'Local (MYR)';
-      const flatFee = srv.batchFirst ? cfg.skrillFlatFee : 0;
 
       let eldoradoNet = 0;
       let skrillFee = 0;
@@ -747,13 +790,16 @@
       } else {
         grossSellMyr = grossSell * cfg.usdToMyr;
         eldoradoNet = isEldorado ? grossSell * (1 - eldoradoFeePct) : grossSell;
-        skrillFee = eldoradoNet > 0 ? (eldoradoNet * skrillPct + flatFee) : 0;
-        skrillBal = Math.max(0, eldoradoNet - skrillFee);
+        const pctSkrillFee = eldoradoNet * skrillPct;
+        const flatFee = (applyFlat && eldoradoNet > 0) ? cfg.skrillFlatFee : 0;
+        skrillFee = pctSkrillFee + flatFee;
+        skrillBal = eldoradoNet - skrillFee;
         skrillConvertedMyr = skrillBal * cfg.skrillFxRate;
-        bankFee = skrillConvertedMyr > 0
-          ? Math.max(skrillConvertedMyr * bankPct, flatFee === 0 ? 0 : cfg.minBankFee)
-          : 0;
-        finalCashCimb = Math.max(0, skrillConvertedMyr - bankFee);
+        const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
+        bankFee = applyFlat
+          ? Math.max(pctBankFee, cfg.minBankFee)
+          : pctBankFee;
+        finalCashCimb = skrillConvertedMyr - bankFee;
       }
 
       const pureProfitMyr = finalCashCimb;
@@ -761,7 +807,6 @@
       const marginPct = grossSellMyr > 0 ? (finalCashCimb / grossSellMyr) * 100 : 0;
 
       return {
-        flatFee,
         eldoradoNet,
         skrillFee,
         skrillBal,
@@ -776,36 +821,64 @@
 
     function summarizeServices() {
       const list = state.services || [];
-      const totals = {
+      const cfg = state.config;
+      const skrillPct = cfg.skrillFeePct / 100;
+      const bankPct = cfg.bankFeePct / 100;
+
+      let grossSellUsd = 0;
+      let grossSellMyr = 0;
+      let eldoradoNetUsd = 0;
+      let localCashMyr = 0;
+      let hasBatchFlag = false;
+
+      list.forEach((s) => {
+        const gross = Number(s.grossSell) || 0;
+        if (s.platform === 'Local (MYR)') {
+          grossSellMyr += gross;
+          localCashMyr += gross;
+        } else {
+          grossSellUsd += gross;
+          grossSellMyr += gross * cfg.usdToMyr;
+          const eldoPct = s.platform === 'Eldorado (USD)' ? (Number(s.eldoradoFeePct) || 0) / 100 : 0;
+          eldoradoNetUsd += gross * (1 - eldoPct);
+          if (s.batchFirst) hasBatchFlag = true;
+        }
+      });
+
+      // Pool ALL non-local service orders so flat $1 Skrill fee & min RM 16.41 bank fee apply ONCE to the pooled total
+      const applyBatchFees = hasBatchFlag && eldoradoNetUsd > 0;
+      const skrillFeesUsd = eldoradoNetUsd > 0
+        ? (eldoradoNetUsd * skrillPct) + (applyBatchFees ? cfg.skrillFlatFee : 0)
+        : 0;
+      const skrillBalUsd = eldoradoNetUsd - skrillFeesUsd;
+      const skrillConvertedMyr = skrillBalUsd * cfg.skrillFxRate;
+      const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
+      const bankFeesMyr = applyBatchFees
+        ? Math.max(pctBankFee, cfg.minBankFee)
+        : pctBankFee;
+      const pooledCimbMyr = eldoradoNetUsd > 0 ? (skrillConvertedMyr - bankFeesMyr) : 0;
+      const finalCashCimbMyr = pooledCimbMyr + localCashMyr;
+
+      const trueProfitMyr = finalCashCimbMyr;
+      const trueProfitUsd = cfg.usdToMyr > 0 ? trueProfitMyr / cfg.usdToMyr : 0;
+      const roiPct = grossSellMyr > 0 ? (finalCashCimbMyr / grossSellMyr) * 100 : 0;
+
+      return {
         count: list.length,
         capitalMyr: 0,
-        grossSellUsd: 0,
-        grossSellMyr: 0,
-        eldoradoNetUsd: 0,
-        skrillFeesUsd: 0,
-        skrillBalUsd: 0,
-        skrillConvertedMyr: 0,
-        bankFeesMyr: 0,
-        finalCashCimbMyr: 0,
-        trueProfitMyr: 0,
-        trueProfitUsd: 0,
-        roiPct: 0,
+        grossSellUsd,
+        grossSellMyr,
+        eldoradoNetUsd,
+        skrillFeesUsd,
+        skrillBalUsd,
+        skrillConvertedMyr: skrillConvertedMyr + localCashMyr,
+        bankFeesMyr,
+        finalCashCimbMyr,
+        trueProfitMyr,
+        trueProfitUsd,
+        roiPct,
+        hasBatchFlag,
       };
-      list.forEach((s) => {
-        const c = calculateService(s);
-        totals.grossSellUsd += s.platform === 'Local (MYR)' ? 0 : (Number(s.grossSell) || 0);
-        totals.grossSellMyr += s.platform === 'Local (MYR)' ? (Number(s.grossSell) || 0) : (Number(s.grossSell) || 0) * state.config.usdToMyr;
-        totals.eldoradoNetUsd += c.eldoradoNet;
-        totals.skrillFeesUsd += c.skrillFee;
-        totals.skrillBalUsd += c.skrillBal;
-        totals.skrillConvertedMyr += c.skrillConvertedMyr;
-        totals.bankFeesMyr += c.bankFee;
-        totals.finalCashCimbMyr += c.finalCashCimb;
-        totals.trueProfitMyr += c.pureProfitMyr;
-        totals.trueProfitUsd += c.pureProfitUsd;
-      });
-      totals.roiPct = totals.grossSellMyr > 0 ? (totals.finalCashCimbMyr / totals.grossSellMyr) * 100 : 0;
-      return totals;
     }
 
     function combineMany(list) {
@@ -992,7 +1065,7 @@
       const headers = [
         'Type / Month', 'Order / Trade #', 'Item / Service Name', 'Buyer / Username', 'Buy Cur', 'Buy Price (Native)',
         'Buy Price (USD)', 'Buy Cost (MYR)', 'Sell Platform', 'Gross Sell ($)',
-        'Eldorado Fee %', 'Batch First', 'Eldorado Net ($)', 'Skrill Fee ($)',
+        'Eldorado Fee %', 'In Batch', 'Eldorado Net ($)', 'Skrill Fee ($)',
         'Skrill Bal ($)', 'Skrill Conv (MYR)', 'Bank Fee (RM)',
         'Final Cash in CIMB (RM)', 'True Profit (MYR)', 'True Profit ($)', 'ROI / Margin %'
       ];
@@ -1000,8 +1073,12 @@
 
       state.months.forEach((m) => {
         const list = state.trades[m.key] || [];
+        let flatApplied = false;
         list.forEach((t, idx) => {
-          const c = calculateTrade(t);
+          const isNonLocal = t.platform !== 'Local (MYR)';
+          const applyFlat = isNonLocal && Boolean(t.batchFirst) && !flatApplied;
+          if (applyFlat) flatApplied = true;
+          const c = calculateTrade(t, applyFlat);
           const safeName = `"${String(t.name || '').replace(/"/g, '""')}"`;
           rows.push([
             `"${m.label}"`, idx + 1, safeName, '""', t.buyCur, t.buyPrice,
@@ -1014,8 +1091,12 @@
         });
       });
 
+      let srvFlatApplied = false;
       state.services.forEach((s, idx) => {
-        const c = calculateService(s);
+        const isNonLocal = s.platform !== 'Local (MYR)';
+        const applyFlat = isNonLocal && Boolean(s.batchFirst) && !srvFlatApplied;
+        if (applyFlat) srvFlatApplied = true;
+        const c = calculateService(s, applyFlat);
         const safeName = `"${String(s.name || '').replace(/"/g, '""')}"`;
         const safeBuyer = `"${String(s.buyer || '').replace(/"/g, '""')}"`;
         rows.push([
@@ -1189,7 +1270,7 @@
         { label: 'Eldorado Net Balance (USD)', key: 'eldoradoNetUsd', type: 'usd' },
         { label: 'Skrill Fees (USD)', key: 'skrillFeesUsd', type: 'usd' },
         { label: 'CIMB Bank Fees (MYR)', key: 'bankFeesMyr', type: 'myr' },
-        { label: 'Final Cash in CIMB (MYR)', key: 'finalCashCimbMyr', type: 'myr', highlight: true },
+        { label: 'Final Cash in CIMB (MYR)', key: 'finalCashCimbMyr', type: 'myr', highlight: true, colorProfit: true },
         { label: 'True Pure Profit (MYR)', key: 'trueProfitMyr', type: 'myr', colorProfit: true },
         { label: 'ROI % (Flips) / Net Margin % (Services)', key: 'roiPct', type: 'pct', colorProfit: true },
       ];
@@ -1208,7 +1289,7 @@
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           ${kpiCard('Total Orders & Flips', String(grand.count), `Flips: ${totalTradesCount} &bull; Services: ${srvSum.count}`, 'text-white')}
           ${kpiCard('Capital Invested (MYR)', fmtMyr(grand.capitalMyr), 'Flip cost basis only', 'text-sky-300')}
-          ${kpiCard('Final Cash in CIMB (MYR)', fmtMyr(grand.finalCashCimbMyr), 'Flips + Services combined', 'text-teal-300')}
+          ${kpiCard('Final Cash in CIMB (MYR)', fmtMyr(grand.finalCashCimbMyr), 'Flips + Services pooled', profitColor(grand.finalCashCimbMyr))}
           ${kpiCard('True Pure Profit (MYR)', fmtMyr(grand.trueProfitMyr), `Services: ${fmtMyr(srvSum.trueProfitMyr)}`, profitColor(grand.trueProfitMyr))}
           ${kpiCard('Portfolio ROI %', fmtPct(grand.roiPct), 'Total profit / capital', profitColor(grand.roiPct))}
         </section>
@@ -1217,7 +1298,7 @@
           <div class="px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold text-white">Performance Rollup — All Months &amp; Services</h2>
-              <p class="text-xs text-slate-400">Live rollup across every Month Ledger and the Service Ledger into one Grand Total.</p>
+              <p class="text-xs text-slate-400">Live pooled rollup across every Month Ledger and the Service Ledger into one Grand Total.</p>
             </div>
             <span class="text-[11px] font-mono text-teal-300 bg-teal-500/10 border border-teal-500/25 px-2.5 py-1 rounded-full self-start">
               1 USD = RM ${fmtNum(state.config.usdToMyr, 4)} &bull; Skrill FX = ${fmtNum(state.config.skrillFxRate, 4)}
@@ -1256,14 +1337,15 @@
     function renderLedgerTab(monthKey, title) {
       const list = state.trades[monthKey] || [];
       const tot = summarizeMonth(monthKey);
+      let flatApplied = false;
 
       return `
         <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           ${kpiCard('Capital Invested', fmtMyr(tot.capitalMyr), '', 'text-sky-300')}
           ${kpiCard('Eldorado Net', fmtUsd(tot.eldoradoNetUsd), '', 'text-slate-200')}
-          ${kpiCard('Skrill Fees', fmtUsd(tot.skrillFeesUsd), '', 'text-amber-300')}
-          ${kpiCard('Bank Fees', fmtMyr(tot.bankFeesMyr), '', 'text-amber-300')}
-          ${kpiCard('Cash in CIMB', fmtMyr(tot.finalCashCimbMyr), '', 'text-teal-300')}
+          ${kpiCard('Skrill Fees', fmtUsd(tot.skrillFeesUsd), tot.hasBatchFlag ? 'Includes 1× flat fee' : 'Pct fee only', 'text-amber-300')}
+          ${kpiCard('Bank Fees', fmtMyr(tot.bankFeesMyr), tot.hasBatchFlag ? `Pooled floor RM ${fmtNum(state.config.minBankFee, 2)}` : 'Pct fee only', 'text-amber-300')}
+          ${kpiCard('Cash in CIMB', fmtMyr(tot.finalCashCimbMyr), '', profitColor(tot.finalCashCimbMyr))}
           ${kpiCard('True Profit', fmtMyr(tot.trueProfitMyr), '', profitColor(tot.trueProfitMyr))}
           ${kpiCard('ROI %', fmtPct(tot.roiPct), '', profitColor(tot.roiPct))}
         </section>
@@ -1273,7 +1355,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <strong class="text-teal-300">Batch Cashout Rule:</strong> Check <strong>Batch First?</strong> only on the first trade of a withdrawal batch (applies the <span class="font-mono">$${fmtNum(state.config.skrillFlatFee, 2)}</span> Skrill flat fee and <span class="font-mono">RM ${fmtNum(state.config.minBankFee, 2)}</span> min CIMB fee floor). Unchecked rows use <span class="font-mono">$0.00</span> flat fee and <span class="font-mono">${fmtNum(state.config.bankFeePct, 2)}%</span> Bank Fee only.
+            <strong class="text-teal-300">Fixed Pooled Batch Cashout:</strong> You can check <strong>In Batch?</strong> on as many rows as you want—the <span class="font-mono">$${fmtNum(state.config.skrillFlatFee, 2)}</span> Skrill flat fee and <span class="font-mono">RM ${fmtNum(state.config.minBankFee, 2)}</span> min CIMB fee floor are applied <strong>once total</strong> across the pooled batch (no double-charging, no fake clamping to RM 0.00).
           </div>
         </div>
 
@@ -1309,7 +1391,7 @@
                   <th class="py-3 px-2 text-center">Sell Platform</th>
                   <th class="py-3 px-2 text-right min-w-[85px]">Gross Sell ($)</th>
                   <th class="py-3 px-2 text-right min-w-[65px]">Eld. %</th>
-                  <th class="py-3 px-2 text-center">Batch 1st?</th>
+                  <th class="py-3 px-2 text-center">In Batch?</th>
                   <th class="py-3 px-2 text-right">Eld. Net ($)</th>
                   <th class="py-3 px-2 text-right">Skrill Fee ($)</th>
                   <th class="py-3 px-2 text-right">Skrill Bal ($)</th>
@@ -1326,7 +1408,10 @@
                 ${list.length === 0 ? `
                   <tr><td colspan="20" class="py-8 text-center text-slate-400 text-xs">No trades logged yet. Click <strong>Add Trade Row</strong> to start tracking.</td></tr>
                 ` : list.map((t, idx) => {
-                  const c = calculateTrade(t);
+                  const isNonLocal = t.platform !== 'Local (MYR)';
+                  const applyFlat = isNonLocal && Boolean(t.batchFirst) && !flatApplied;
+                  if (applyFlat) flatApplied = true;
+                  const c = calculateTrade(t, applyFlat);
                   return `
                     <tr class="hover:bg-slate-800/30 transition" data-id="${t.id}">
                       <td class="py-2 px-2.5 text-center font-mono text-slate-400">${idx + 1}</td>
@@ -1359,14 +1444,14 @@
                         <input type="number" step="0.1" data-field="eldoradoFeePct" value="${t.eldoradoFeePct}" class="input-cell w-14 text-right rounded px-1.5 py-1 font-mono text-[11px]" />
                       </td>
                       <td class="py-2 px-2 text-center">
-                        <input type="checkbox" data-field="batchFirst" ${t.batchFirst ? 'checked' : ''} class="w-4 h-4 accent-teal-500 rounded cursor-pointer" />
+                        <input type="checkbox" data-field="batchFirst" ${t.batchFirst ? 'checked' : ''} class="w-4 h-4 accent-teal-500 rounded cursor-pointer" title="Check all orders included in this payout batch" />
                       </td>
                       <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtUsd(c.eldoradoNet)}</td>
                       <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtUsd(c.skrillFee)}</td>
                       <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtUsd(c.skrillBal)}</td>
                       <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtMyr(c.skrillConvertedMyr)}</td>
                       <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtMyr(c.bankFee)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-semibold text-teal-300">${fmtMyr(c.finalCashCimb)}</td>
+                      <td class="py-2 px-2 text-right font-mono font-semibold ${profitColor(c.finalCashCimb)}">${fmtMyr(c.finalCashCimb)}</td>
                       <td class="py-2 px-2 text-right font-mono font-bold ${profitColor(c.trueProfitMyr)}">${fmtMyr(c.trueProfitMyr)}</td>
                       <td class="py-2 px-2 text-right font-mono ${profitColor(c.trueProfitUsd)}">${fmtUsd(c.trueProfitUsd)}</td>
                       <td class="py-2 px-2 text-right font-mono font-bold ${profitColor(c.roiPct)}">${fmtPct(c.roiPct)}</td>
@@ -1383,7 +1468,7 @@
               </tbody>
               <tfoot>
                 <tr class="bg-slate-900/95 border-t-2 border-teal-500/40 font-mono font-bold text-slate-100">
-                  <td colspan="4" class="py-3 px-2.5 text-left font-sans text-teal-300 uppercase tracking-wider">Portfolio Totals</td>
+                  <td colspan="4" class="py-3 px-2.5 text-left font-sans text-teal-300 uppercase tracking-wider">Portfolio Totals (Pooled)</td>
                   <td class="py-3 px-2 text-right">${fmtUsd(state.config.usdToMyr > 0 ? tot.capitalMyr / state.config.usdToMyr : 0)}</td>
                   <td class="py-3 px-2 text-right text-sky-300">${fmtMyr(tot.capitalMyr)}</td>
                   <td class="py-3 px-2 text-center font-sans text-[10px] text-slate-400">${tot.count} Trades</td>
@@ -1394,7 +1479,7 @@
                   <td class="py-3 px-2 text-right">${fmtUsd(tot.skrillBalUsd)}</td>
                   <td class="py-3 px-2 text-right">${fmtMyr(tot.skrillConvertedMyr)}</td>
                   <td class="py-3 px-2 text-right text-amber-300">${fmtMyr(tot.bankFeesMyr)}</td>
-                  <td class="py-3 px-2 text-right text-teal-300">${fmtMyr(tot.finalCashCimbMyr)}</td>
+                  <td class="py-3 px-2 text-right ${profitColor(tot.finalCashCimbMyr)}">${fmtMyr(tot.finalCashCimbMyr)}</td>
                   <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitMyr)}">${fmtMyr(tot.trueProfitMyr)}</td>
                   <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitUsd)}">${fmtUsd(tot.trueProfitUsd)}</td>
                   <td class="py-3 px-2 text-right ${profitColor(tot.roiPct)}">${fmtPct(tot.roiPct)}</td>
@@ -1418,7 +1503,7 @@
           platform: 'Eldorado (USD)',
           grossSell: 12.00,
           eldoradoFeePct: state.config.eldoradoFeePct,
-          batchFirst: list.length === 0,
+          batchFirst: true,
         });
         saveState();
         renderActiveTab();
@@ -1478,11 +1563,12 @@
       });
     }
 
-    // --- TAB 4: SERVICE LEDGER (SELLING ONLY — ZERO BUYING COST) ---
+    // --- TAB 4: SERVICE LEDGER (SELLING ONLY — ZERO BUYING COST, POOLED BATCH MATH) ---
     function renderServiceTab() {
       const list = state.services || [];
       const tot = summarizeServices();
       const totalFeesMyr = (tot.skrillFeesUsd * state.config.usdToMyr) + tot.bankFeesMyr;
+      let flatApplied = false;
 
       return `
         <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -1490,8 +1576,8 @@
           ${kpiCard('Gross Sales (USD)', fmtUsd(tot.grossSellUsd), '', 'text-sky-300')}
           ${kpiCard('Eldorado Net (USD)', fmtUsd(tot.eldoradoNetUsd), '', 'text-slate-200')}
           ${kpiCard('Skrill + Bank Fees', fmtMyr(totalFeesMyr), `${fmtUsd(tot.skrillFeesUsd)} + ${fmtMyr(tot.bankFeesMyr)}`, 'text-amber-300')}
-          ${kpiCard('Final Cash in CIMB', fmtMyr(tot.finalCashCimbMyr), '', 'text-teal-300')}
-          ${kpiCard('Pure Profit (MYR)', fmtMyr(tot.trueProfitMyr), `Net Margin: ${fmtPct(tot.roiPct)}`, 'text-emerald-400')}
+          ${kpiCard('Final Cash in CIMB', fmtMyr(tot.finalCashCimbMyr), tot.finalCashCimbMyr < 0 ? 'Below payout min' : 'Pooled net deposit', profitColor(tot.finalCashCimbMyr))}
+          ${kpiCard('Pure Profit (MYR)', fmtMyr(tot.trueProfitMyr), `Net Margin: ${fmtPct(tot.roiPct)}`, profitColor(tot.trueProfitMyr))}
         </section>
 
         <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-100/90 flex items-start gap-2.5">
@@ -1499,7 +1585,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
-            <strong class="text-emerald-300">Zero Buying Cost Mode:</strong> Track boosting, pet hatching, and stocked pet drops where <strong>100% of Final Cash in CIMB Bank</strong> counts as Pure Profit.
+            <strong class="text-emerald-300">Pooled Batch Math Active:</strong> Check <strong>In Batch?</strong> on every order you plan to withdraw together. The <span class="font-mono">$${fmtNum(state.config.skrillFlatFee, 2)}</span> Skrill flat fee and <span class="font-mono">RM ${fmtNum(state.config.minBankFee, 2)}</span> minimum CIMB fee are deducted <strong>only once</strong> from your pooled total—and rows no longer hide negative shortfalls behind <span class="font-mono">RM 0.00</span>.
           </div>
         </div>
 
@@ -1528,7 +1614,7 @@
                   <th class="py-3 px-2 text-right min-w-[85px]">Gross Sell ($)</th>
                   <th class="py-3 px-2 text-right min-w-[65px]">Eld. %</th>
                   <th class="py-3 px-2 text-right">Eld. Net ($)</th>
-                  <th class="py-3 px-2 text-center">Batch 1st?</th>
+                  <th class="py-3 px-2 text-center">In Batch?</th>
                   <th class="py-3 px-2 text-right">Skrill Fee ($)</th>
                   <th class="py-3 px-2 text-right">Bank Fee (RM)</th>
                   <th class="py-3 px-2 text-right text-teal-300">Final Cash in CIMB (RM)</th>
@@ -1542,7 +1628,10 @@
                 ${list.length === 0 ? `
                   <tr><td colspan="15" class="py-8 text-center text-slate-400 text-xs">No service orders logged yet. Click <strong>Add Service Order</strong> to add one.</td></tr>
                 ` : list.map((s, idx) => {
-                  const c = calculateService(s);
+                  const isNonLocal = s.platform !== 'Local (MYR)';
+                  const applyFlat = isNonLocal && Boolean(s.batchFirst) && !flatApplied;
+                  if (applyFlat) flatApplied = true;
+                  const c = calculateService(s, applyFlat);
                   return `
                     <tr class="hover:bg-slate-800/30 transition" data-id="${s.id}">
                       <td class="py-2 px-2.5 text-center font-mono text-slate-400">${idx + 1}</td>
@@ -1567,14 +1656,14 @@
                       </td>
                       <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtUsd(c.eldoradoNet)}</td>
                       <td class="py-2 px-2 text-center">
-                        <input type="checkbox" data-field="batchFirst" ${s.batchFirst ? 'checked' : ''} class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+                        <input type="checkbox" data-field="batchFirst" ${s.batchFirst ? 'checked' : ''} class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" title="Check all orders included in this payout batch" />
                       </td>
                       <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtUsd(c.skrillFee)}</td>
                       <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtMyr(c.bankFee)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-semibold text-teal-300">${fmtMyr(c.finalCashCimb)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-bold text-emerald-400">${fmtMyr(c.pureProfitMyr)}</td>
-                      <td class="py-2 px-2 text-right font-mono text-emerald-400">${fmtUsd(c.pureProfitUsd)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-semibold text-emerald-300">${fmtPct(c.marginPct)}</td>
+                      <td class="py-2 px-2 text-right font-mono font-semibold ${profitColor(c.finalCashCimb)}">${fmtMyr(c.finalCashCimb)}</td>
+                      <td class="py-2 px-2 text-right font-mono font-bold ${profitColor(c.pureProfitMyr)}">${fmtMyr(c.pureProfitMyr)}</td>
+                      <td class="py-2 px-2 text-right font-mono ${profitColor(c.pureProfitUsd)}">${fmtUsd(c.pureProfitUsd)}</td>
+                      <td class="py-2 px-2 text-right font-mono font-semibold ${profitColor(c.marginPct)}">${fmtPct(c.marginPct)}</td>
                       <td class="py-2 px-2 text-center">
                         <button type="button" data-action="delete" class="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete order">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1588,7 +1677,7 @@
               </tbody>
               <tfoot>
                 <tr class="bg-slate-900/95 border-t-2 border-emerald-500/40 font-mono font-bold text-slate-100">
-                  <td colspan="3" class="py-3 px-2.5 text-left font-sans text-emerald-300 uppercase tracking-wider">Service Totals</td>
+                  <td colspan="3" class="py-3 px-2.5 text-left font-sans text-emerald-300 uppercase tracking-wider">Service Totals (Pooled)</td>
                   <td class="py-3 px-2 text-center font-sans text-[10px] text-slate-400">${tot.count} Orders</td>
                   <td class="py-3 px-2 text-right">${fmtUsd(tot.grossSellUsd)}</td>
                   <td></td>
@@ -1596,10 +1685,10 @@
                   <td></td>
                   <td class="py-3 px-2 text-right text-amber-300">${fmtUsd(tot.skrillFeesUsd)}</td>
                   <td class="py-3 px-2 text-right text-amber-300">${fmtMyr(tot.bankFeesMyr)}</td>
-                  <td class="py-3 px-2 text-right text-teal-300">${fmtMyr(tot.finalCashCimbMyr)}</td>
-                  <td class="py-3 px-2 text-right text-emerald-400">${fmtMyr(tot.trueProfitMyr)}</td>
-                  <td class="py-3 px-2 text-right text-emerald-400">${fmtUsd(tot.trueProfitUsd)}</td>
-                  <td class="py-3 px-2 text-right text-emerald-300">${fmtPct(tot.roiPct)}</td>
+                  <td class="py-3 px-2 text-right ${profitColor(tot.finalCashCimbMyr)}">${fmtMyr(tot.finalCashCimbMyr)}</td>
+                  <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitMyr)}">${fmtMyr(tot.trueProfitMyr)}</td>
+                  <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitUsd)}">${fmtUsd(tot.trueProfitUsd)}</td>
+                  <td class="py-3 px-2 text-right ${profitColor(tot.roiPct)}">${fmtPct(tot.roiPct)}</td>
                   <td></td>
                 </tr>
               </tfoot>
@@ -1618,7 +1707,7 @@
           platform: 'Eldorado (USD)',
           grossSell: 10.00,
           eldoradoFeePct: state.config.eldoradoFeePct,
-          batchFirst: state.services.length === 0,
+          batchFirst: true,
         });
         saveState();
         renderActiveTab();
@@ -1670,21 +1759,20 @@
       const flat = s.useFlatFee ? cfg.skrillFlatFee : 0;
       const skrillPct = cfg.skrillFeePct / 100;
       const skrillFeeUsd = eldoNetUsd > 0 ? eldoNetUsd * skrillPct + flat : 0;
-      const skrillBalUsd = Math.max(0, eldoNetUsd - skrillFeeUsd);
+      const skrillBalUsd = eldoNetUsd - skrillFeeUsd;
 
       const skrillConvertedMyr = skrillBalUsd * cfg.skrillFxRate;
       const bankPct = cfg.bankFeePct / 100;
       const bankFeeMyr = skrillConvertedMyr > 0
         ? Math.max(skrillConvertedMyr * bankPct, flat === 0 ? 0 : cfg.minBankFee)
-        : 0;
-      const finalCimbMyr = Math.max(0, skrillConvertedMyr - bankFeeMyr);
+        : (flat === 0 ? 0 : cfg.minBankFee);
+      const finalCimbMyr = skrillConvertedMyr - bankFeeMyr;
       const finalCimbUsd = cfg.usdToMyr > 0 ? finalCimbMyr / cfg.usdToMyr : 0;
 
       const profitMyr = finalCimbMyr - buyMyr;
       const profitUsd = cfg.usdToMyr > 0 ? profitMyr / cfg.usdToMyr : 0;
       const roiPct = buyMyr > 0 ? (profitMyr / buyMyr) * 100 : 0;
 
-      // Break-Even Listing Price (USD, Batch)
       const denom = cfg.skrillFxRate * (1 - skrillPct) * (1 - eldoPct);
       const breakEvenUsd = denom > 0 ? (buyMyr / denom) : 0;
 
@@ -1882,13 +1970,14 @@
         };
       }
 
-      const octTotals = summarizeMonth('october');
-      const octNetUsd = octTotals.eldoradoNetUsd > 0 ? octTotals.eldoradoNetUsd : 100;
+      const firstMonth = state.months[0];
+      const firstMonthTotals = firstMonth ? summarizeMonth(firstMonth.key) : { eldoradoNetUsd: 100 };
+      const firstNetUsd = firstMonthTotals.eldoradoNetUsd > 0 ? firstMonthTotals.eldoradoNetUsd : 100;
 
       const scenarios = [
         calcBatchScenario('Scenario 1: Withdraw 1 Skin at a time', 15, 6),
         calcBatchScenario('Scenario 2: Withdraw in 2 Batches', 50, 2),
-        calcBatchScenario('Scenario 3: Withdraw Current October Portfolio (1 Lump Sum)', octNetUsd, 1),
+        calcBatchScenario(`Scenario 3: Withdraw Current ${firstMonth ? firstMonth.label : 'Portfolio'} (1 Lump Sum)`, firstNetUsd, 1),
         calcBatchScenario('Scenario 4: Accumulate $150 USD (Optimal Threshold)', 150, 1),
       ];
       const bestEff = Math.min(...scenarios.map((x) => x.effFeePct));
