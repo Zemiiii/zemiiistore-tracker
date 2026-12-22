@@ -31,10 +31,6 @@
       background-color: #111113;
       border: 1px solid #27272a;
     }
-    .panel-subtle {
-      background-color: #141417;
-      border: 1px solid #222226;
-    }
     .table-scroll::-webkit-scrollbar {
       height: 6px;
       width: 6px;
@@ -53,7 +49,6 @@
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 0.25;
     }
-    /* Minimal borderless-until-hover inputs */
     .cell-input {
       background-color: transparent;
       border: 1px solid transparent;
@@ -130,7 +125,7 @@
             <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
             </svg>
-            Sync
+            Sync &amp; AI
           </button>
 
           <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">
@@ -143,7 +138,7 @@
         </div>
       </div>
 
-      <!-- Collapsible Rates & Fees Drawer (Hidden by default for Clean Minimal view) -->
+      <!-- Collapsible Rates & Fees Drawer -->
       <div id="ratesDrawer" class="hidden panel rounded-xl p-4">
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">
           <div>
@@ -189,21 +184,100 @@
       <nav id="mainNav" class="flex flex-wrap items-center gap-1.5 border-b border-zinc-800/80 pb-3" role="tablist" aria-label="Application Views"></nav>
     </header>
 
+    <!-- Hidden global file input for Scan Order -->
+    <input id="globalScanInput" type="file" accept="image/*" class="hidden" />
+
     <!-- Main Dynamic Content -->
     <main id="tabContent" class="space-y-5"></main>
 
-    <!-- Cloud Sync Modal -->
+    <!-- Scan Order Review Modal -->
+    <div id="scanOrderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="panel rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Scanned Order Preview</h3>
+            <p id="scanStatusSubtitle" class="text-[11px] text-zinc-500 mt-0.5">Reading screenshot with Gemini Vision...</p>
+          </div>
+          <button id="scanModalClose" type="button" class="text-zinc-500 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+          <div class="sm:col-span-5">
+            <img id="scanPreviewImg" src="" alt="Order preview" class="w-full max-h-56 object-contain rounded-lg border border-zinc-800 bg-zinc-950" />
+          </div>
+          <div class="sm:col-span-7 space-y-2.5">
+            <div>
+              <label for="scanFieldName" class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Service Name</label>
+              <input id="scanFieldName" type="text" class="form-input w-full px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="scanFieldBuyer" class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Buyer</label>
+              <input id="scanFieldBuyer" type="text" class="form-input w-full px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="scanFieldGross" class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Gross Price ($)</label>
+                <input id="scanFieldGross" type="number" step="0.01" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+              </div>
+              <div>
+                <label for="scanFieldEldPct" class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Eldorado Fee %</label>
+                <input id="scanFieldEldPct" type="number" step="0.1" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 items-end">
+              <div>
+                <label for="scanFieldPlatform" class="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">Platform</label>
+                <select id="scanFieldPlatform" class="form-input w-full px-2 py-1.5 text-xs bg-zinc-950">
+                  <option value="Eldorado (USD)">Eldorado (USD)</option>
+                  <option value="Direct (USD)">Direct (USD)</option>
+                  <option value="Local (MYR)">Local (MYR)</option>
+                </select>
+              </div>
+              <label class="flex items-center gap-2 rounded-lg bg-zinc-950 border border-zinc-800 px-2.5 py-1.5 cursor-pointer h-[32px]">
+                <input id="scanFieldBatch" type="checkbox" checked class="w-3.5 h-3.5 accent-teal-500 rounded" />
+                <span class="text-xs text-zinc-300">In Batch</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
+          <span id="scanErrorMsg" class="text-[11px] text-rose-400"></span>
+          <div class="flex items-center gap-2">
+            <button id="scanModalCancel" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800">Cancel</button>
+            <button id="scanModalAdd" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition">Add to Ledger</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cloud Sync & AI Modal -->
     <div id="cloudSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div class="panel rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-5 shadow-2xl">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-semibold text-white">Supabase Cloud Sync</h3>
-            <p class="text-[11px] text-zinc-500 mt-0.5 font-mono">/rest/v1/zemiiistore_tracker</p>
+            <h3 class="text-sm font-semibold text-white">Sync &amp; AI Settings</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Keys stay locally in your browser's storage.</p>
           </div>
           <button id="cloudModalClose" type="button" class="text-zinc-500 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
+        <!-- Gemini Vision API Key -->
+        <div class="space-y-2 pb-4 border-b border-zinc-800">
+          <div class="flex items-center justify-between">
+            <label for="geminiApiKey" class="block text-[11px] font-medium text-zinc-300">Gemini API Key (Order Screenshot Scanner)</label>
+            <span class="text-[10px] text-teal-400 font-mono">gemini-2.5-flash</span>
+          </div>
+          <input id="geminiApiKey" type="password" placeholder="AIzaSy..." class="form-input w-full px-3 py-2 text-xs font-mono" />
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-zinc-500">Free key from aistudio.google.com</span>
+            <button id="btnSaveGeminiKey" type="button" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-teal-600 hover:bg-teal-500 text-white transition">Save Key</button>
+          </div>
+        </div>
+
+        <!-- Supabase Cloud Sync -->
         <div class="space-y-3">
+          <div class="text-[11px] font-medium text-zinc-300">Supabase Cloud Sync <span class="text-zinc-500 font-mono ml-1">/rest/v1/zemiiistore_tracker</span></div>
           <div>
             <label for="sbUrl" class="block text-[11px] font-medium text-zinc-400 mb-1">Project URL</label>
             <input id="sbUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="form-input w-full px-3 py-2 text-xs font-mono" />
@@ -283,6 +357,7 @@
   <script>
     const STORAGE_KEY = 'zemiiistore_flip_tracker_v2';
     const CLOUD_CFG_KEY = 'zemiiistore_supabase_cfg_v1';
+    const GEMINI_KEY_STORAGE = 'zemiiistore_gemini_key_v1';
 
     const DEFAULT_CONFIG = {
       usdToMyr: 4.0800,
@@ -361,6 +436,14 @@
 
     function saveCloudCfg() {
       try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch {}
+    }
+
+    function getGeminiKey() {
+      try { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch { return ''; }
+    }
+
+    function setGeminiKey(key) {
+      try { localStorage.setItem(GEMINI_KEY_STORAGE, key.trim()); } catch {}
     }
 
     function hasCloudCredentials() {
@@ -465,13 +548,160 @@
       }
     }
 
+    // --- Gemini Vision Order Screenshot Scanner ---
+    function openScanModal() {
+      const modal = document.getElementById('scanOrderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScanModal() {
+      const modal = document.getElementById('scanOrderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function processOrderImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        return showToast('Please provide an image screenshot.');
+      }
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        showToast('Add your Gemini API key in "Sync & AI" first.');
+        document.getElementById('btnOpenCloudSync').click();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = String(ev.target.result);
+        const [meta, base64Data] = dataUrl.split(',');
+        const mimeType = meta.match(/data:(.*?);/)?.[1] || file.type || 'image/png';
+
+        document.getElementById('scanPreviewImg').src = dataUrl;
+        document.getElementById('scanStatusSubtitle').textContent = 'Reading screenshot with Gemini Vision...';
+        document.getElementById('scanErrorMsg').textContent = '';
+        document.getElementById('scanFieldName').value = '';
+        document.getElementById('scanFieldBuyer').value = '';
+        document.getElementById('scanFieldGross').value = '';
+        document.getElementById('scanFieldEldPct').value = state.config.eldoradoFeePct;
+        document.getElementById('scanFieldPlatform').value = 'Eldorado (USD)';
+        document.getElementById('scanFieldBatch').checked = true;
+        document.getElementById('scanModalAdd').disabled = true;
+        openScanModal();
+
+        const prompt = `Extract the order details from this screenshot (typically an Eldorado.gg order page).
+Return ONLY valid JSON with these exact keys:
+{
+  "game": "Game name if visible, else empty string",
+  "title": "Service or item title",
+  "buyer": "Buyer username",
+  "grossSell": number (Order Price in USD, e.g. 0.40),
+  "commission": number (Commission fee amount as a positive number in USD, e.g. 0.06),
+  "platform": "Eldorado (USD)"
+}`;
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: base64Data } }
+                ]
+              }],
+              generationConfig: {
+                response_mime_type: 'application/json'
+              }
+            })
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`API ${res.status}: ${errText.slice(0, 120)}`);
+          }
+
+          const payload = await res.json();
+          const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          const parsed = JSON.parse(rawText);
+
+          const fullName = [parsed.game, parsed.title].filter(Boolean).join(' — ') || parsed.title || 'New Service Order';
+          const gross = Number(parsed.grossSell) || 0;
+          const comm = Math.abs(Number(parsed.commission) || 0);
+          const feePct = gross > 0 && comm > 0 ? Math.round((comm / gross) * 1000) / 10 : state.config.eldoradoFeePct;
+
+          document.getElementById('scanFieldName').value = fullName;
+          document.getElementById('scanFieldBuyer').value = parsed.buyer || '';
+          document.getElementById('scanFieldGross').value = gross > 0 ? gross.toFixed(2) : '';
+          document.getElementById('scanFieldEldPct').value = feePct;
+          document.getElementById('scanFieldPlatform').value = parsed.platform || 'Eldorado (USD)';
+          document.getElementById('scanStatusSubtitle').textContent = 'Review extracted details, then click Add to Ledger.';
+          document.getElementById('scanModalAdd').disabled = false;
+        } catch (err) {
+          document.getElementById('scanStatusSubtitle').textContent = 'Could not auto-read screenshot.';
+          document.getElementById('scanErrorMsg').textContent = err.message;
+          document.getElementById('scanModalAdd').disabled = false;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function bindScanEvents() {
+      document.getElementById('scanModalClose').addEventListener('click', closeScanModal);
+      document.getElementById('scanModalCancel').addEventListener('click', closeScanModal);
+      document.getElementById('globalScanInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) processOrderImageFile(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('scanModalAdd').addEventListener('click', () => {
+        const newOrder = {
+          id: `srv-${Date.now()}`,
+          name: document.getElementById('scanFieldName').value.trim() || 'Scanned Order',
+          buyer: document.getElementById('scanFieldBuyer').value.trim(),
+          platform: document.getElementById('scanFieldPlatform').value,
+          grossSell: parseFloat(document.getElementById('scanFieldGross').value) || 0,
+          eldoradoFeePct: parseFloat(document.getElementById('scanFieldEldPct').value) || state.config.eldoradoFeePct,
+          batchFirst: document.getElementById('scanFieldBatch').checked,
+        };
+        state.services.push(newOrder);
+        activeTab = 'service';
+        saveState();
+        closeScanModal();
+        renderNavTabs();
+        renderActiveTab();
+        showToast(`Added "${newOrder.name}" (${fmtUsd(newOrder.grossSell)}).`);
+      });
+
+      // Global Ctrl+V paste support
+      window.addEventListener('paste', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea') return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              e.preventDefault();
+              processOrderImageFile(file);
+              break;
+            }
+          }
+        }
+      });
+    }
+
     // Formatters
     function fmtNum(n, d = 2) {
       return (Number.isFinite(n) ? n : 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     }
     function fmtUsd(n) { return (n < -0.004 ? '-$' : '$') + fmtNum(Math.abs(n), 2); }
     function fmtMyr(n) { return (n < -0.004 ? '-RM ' : 'RM ') + fmtNum(Math.abs(n), 2); }
-    function fmtIdr(n) { return 'Rp ' + fmtNum(n, 0); }
     function fmtPct(n) { return fmtNum(n, 2) + '%'; }
     function profitColor(val) {
       if (val > 0.005) return 'text-emerald-400';
@@ -488,7 +718,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function openConfirm(title, message, onConfirm) {
@@ -732,6 +962,7 @@
     function bindCloudModalEvents() {
       const modal = document.getElementById('cloudSyncModal');
       document.getElementById('btnOpenCloudSync').addEventListener('click', () => {
+        document.getElementById('geminiApiKey').value = getGeminiKey();
         document.getElementById('sbUrl').value = cloudCfg.url || '';
         document.getElementById('sbKey').value = cloudCfg.anonKey || '';
         document.getElementById('sbTrackerId').value = cloudCfg.trackerId || 'main';
@@ -740,6 +971,11 @@
       });
       document.getElementById('cloudModalClose').addEventListener('click', () => {
         modal.classList.add('hidden'); modal.classList.remove('flex');
+      });
+
+      document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
+        setGeminiKey(document.getElementById('geminiApiKey').value);
+        showToast('Gemini API key saved locally.');
       });
 
       const readCfg = () => {
@@ -753,7 +989,7 @@
       document.getElementById('btnSbSaveConfig').addEventListener('click', () => {
         readCfg();
         setCloudStatus(hasCloudCredentials() ? 'synced' : 'offline', hasCloudCredentials() ? 'Ready' : 'Local');
-        showToast('Credentials saved.');
+        showToast('Supabase credentials saved.');
       });
       document.getElementById('btnSbPush').addEventListener('click', () => { readCfg(); pushToSupabase(false); });
       document.getElementById('btnSbPull').addEventListener('click', () => { readCfg(); pullFromSupabase(false); });
@@ -1038,7 +1274,7 @@
       });
     }
 
-    // --- SERVICE LEDGER (Minimal & Clean) ---
+    // --- SERVICE LEDGER ---
     function renderServiceTab() {
       const list = state.services || [];
       const tot = summarizeServices();
@@ -1055,9 +1291,18 @@
           <div class="px-5 py-3.5 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm font-semibold text-white">Service Ledger</h2>
-              <p class="text-[11px] text-zinc-500 mt-0.5">Individual rows show % fees only. The $1.00 Skrill flat fee and RM 16.41 bank floor are deducted once in the pooled total below.</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Press <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[10px]">Ctrl + V</kbd> anywhere with an order screenshot to auto-add it.</p>
             </div>
-            <button id="btnAddService" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition">+ Add Order</button>
+            <div class="flex items-center gap-2">
+              <button id="btnScanOrder" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-teal-400 border border-zinc-700 hover:border-teal-500/50 transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                Scan Order
+              </button>
+              <button id="btnAddService" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition">+ Add Order</button>
+            </div>
           </div>
           <div class="overflow-x-auto table-scroll">
             <table class="w-full text-xs whitespace-nowrap border-collapse">
@@ -1075,7 +1320,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-zinc-800/50">
-                ${list.length === 0 ? `<tr><td colspan="9" class="py-10 text-center text-zinc-500">No service orders yet.</td></tr>` : list.map((s, idx) => {
+                ${list.length === 0 ? `<tr><td colspan="9" class="py-10 text-center text-zinc-500">No service orders yet. Click "Scan Order" or press Ctrl + V.</td></tr>` : list.map((s, idx) => {
                   const c = calculateServiceRow(s);
                   return `
                     <tr class="hover:bg-zinc-900/40 transition" data-id="${s.id}">
@@ -1108,6 +1353,9 @@
     }
 
     function bindServiceEvents() {
+      document.getElementById('btnScanOrder').addEventListener('click', () => {
+        document.getElementById('globalScanInput').click();
+      });
       document.getElementById('btnAddService').addEventListener('click', () => {
         state.services.push({ id: `srv-${Date.now()}`, name: 'New Service Order', buyer: '', platform: 'Eldorado (USD)', grossSell: 5.00, eldoradoFeePct: state.config.eldoradoFeePct, batchFirst: true });
         saveState(); renderActiveTab();
@@ -1243,6 +1491,7 @@
       syncTopBarInputs();
       bindTopBarEvents();
       bindCloudModalEvents();
+      bindScanEvents();
       bindNewMonthModal();
       renderNavTabs();
       renderActiveTab();
