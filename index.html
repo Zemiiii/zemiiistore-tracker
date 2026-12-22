@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -17,241 +17,225 @@
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
-          colors: {
-            brand: {
-              teal: '#14b8a6',
-              cyan: '#06b6d4',
-              dark: '#0b1120',
-              card: '#111827',
-              surface: '#1e293b',
-            }
-          }
         }
       }
     };
   </script>
   <style>
     body {
-      background-color: #0b1120;
-      color: #f1f5f9;
+      background-color: #09090b;
+      color: #f4f4f5;
       font-family: 'Inter', system-ui, sans-serif;
     }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(15, 23, 42, 0.92));
-      border: 1px solid rgba(51, 65, 85, 0.65);
+    .panel {
+      background-color: #111113;
+      border: 1px solid #27272a;
+    }
+    .panel-subtle {
+      background-color: #141417;
+      border: 1px solid #222226;
     }
     .table-scroll::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
+      height: 6px;
+      width: 6px;
     }
     .table-scroll::-webkit-scrollbar-track {
-      background: #0f172a;
-      border-radius: 9999px;
+      background: #09090b;
     }
     .table-scroll::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: #27272a;
       border-radius: 9999px;
     }
     .table-scroll::-webkit-scrollbar-thumb:hover {
-      background: #14b8a6;
+      background: #3f3f46;
     }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
-      opacity: 0.4;
+      opacity: 0.25;
     }
-    .input-cell {
-      background-color: rgba(30, 58, 138, 0.25);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      transition: all 0.15s ease;
+    /* Minimal borderless-until-hover inputs */
+    .cell-input {
+      background-color: transparent;
+      border: 1px solid transparent;
+      color: #e4e4e7;
+      border-radius: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .input-cell:focus {
+    .cell-input:hover {
+      background-color: #1c1c21;
+      border-color: #2e2e36;
+    }
+    .cell-input:focus {
+      outline: none;
+      background-color: #18181b;
+      border-color: #14b8a6;
+    }
+    .form-input {
+      background-color: #09090b;
+      border: 1px solid #27272a;
+      color: #f4f4f5;
+      border-radius: 8px;
+      transition: border-color 0.15s ease;
+    }
+    .form-input:focus {
       outline: none;
       border-color: #14b8a6;
-      background-color: rgba(20, 184, 166, 0.14);
-      box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.25);
     }
-    .tab-active {
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(6, 182, 212, 0.15));
-      border-color: #14b8a6;
-      color: #2dd4bf;
+    .tab-pill-active {
+      background-color: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-teal-500/30 selection:text-teal-200">
-  <!-- Main App Container -->
-  <div id="app" class="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-4 sm:py-6 space-y-5">
+  <div id="app" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6">
 
-    <!-- Header & Global Brand Bar -->
-    <header class="glass-card rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/30">
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/25 shrink-0">
-            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+    <!-- Minimal Top Header -->
+    <header class="flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center font-bold text-sm tracking-tight shrink-0">
+            Z
           </div>
           <div>
-            <div class="flex items-center flex-wrap gap-2">
-              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                ZEMIIISTORE <span class="text-teal-400 font-semibold">— Flip Tracker &amp; Service Ledger</span>
-              </h1>
-              <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
-                Eldorado → Skrill → CIMB
-              </span>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-base font-semibold tracking-tight text-white">ZEMIIISTORE</h1>
+              <span class="text-zinc-600 text-xs">/</span>
+              <span class="text-xs text-zinc-400">Eldorado → Skrill → CIMB</span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Live FX &amp; fee modeling with <span class="text-slate-200 font-medium">Supabase Cloud Sync</span> &amp; <span class="text-slate-200 font-medium">JSON Backup</span>. Pooled batch cashout math applied automatically.
-            </p>
+            <div class="flex items-center gap-2 mt-0.5 text-[11px] text-zinc-500 font-mono tabular">
+              <span id="headerRateSummary">1 USD = RM 4.0800 • Skrill FX 3.8732</span>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Live Cloud Sync Status Badge -->
-          <span id="cloudStatusBadge" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-900/90 text-slate-300 flex items-center gap-1.5">
-            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-            <span id="cloudStatusText">Offline / Local</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cloudStatusBadge" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-zinc-800 bg-zinc-900 text-zinc-400 flex items-center gap-1.5">
+            <span id="cloudStatusDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+            <span id="cloudStatusText">Local</span>
           </span>
 
-          <!-- Open Supabase Cloud Sync & Backup Modal -->
-          <button id="btnOpenCloudSync" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 transition flex items-center gap-1.5 active:scale-95">
-            <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="btnToggleRates" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            Rates &amp; Fees
+          </button>
+
+          <button id="btnOpenCloudSync" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
             </svg>
-            Cloud Sync (Supabase)
+            Sync
           </button>
 
-          <button id="btnExportCsv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/80 transition flex items-center gap-1.5 active:scale-95">
-            <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Export All CSV
+          <button id="btnExportCsv" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition">
+            Export CSV
           </button>
 
-          <button id="btnResetDefaults" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition flex items-center gap-1.5 active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            Reset Defaults
+          <button id="btnResetDefaults" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-transparent hover:bg-zinc-900 text-zinc-500 hover:text-rose-400 border border-transparent hover:border-zinc-800 transition">
+            Reset
           </button>
         </div>
       </div>
 
-      <!-- Global Top Bar — Configurable Rates & Fees -->
-      <div class="mt-4 pt-4 border-t border-slate-800/90 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2.5">
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateUsdMyr" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">USD → MYR (Mid)</label>
-          <input id="rateUsdMyr" type="number" step="0.0001" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateUsdIdr" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">USD → IDR</label>
-          <input id="rateUsdIdr" type="number" step="0.01" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800/80">
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">MYR → IDR (Auto)</label>
-          <div id="displayMyrIdr" class="w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold text-teal-300 bg-slate-950/60 border border-slate-800">4,365.71</div>
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateEldoradoPct" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Eldorado Fee %</label>
-          <input id="rateEldoradoPct" type="number" step="0.1" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateSkrillPct" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Skrill Fee %</label>
-          <input id="rateSkrillPct" type="number" step="0.1" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateSkrillFlat" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Skrill Flat ($)</label>
-          <input id="rateSkrillFlat" type="number" step="0.01" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateSkrillFx" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Skrill FX (MYR)</label>
-          <input id="rateSkrillFx" type="number" step="0.0001" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateBankPct" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Bank Fee %</label>
-          <input id="rateBankPct" type="number" step="0.05" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
-        </div>
-        <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-          <label for="rateMinBankFee" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Min Bank Fee (RM)</label>
-          <input id="rateMinBankFee" type="number" step="0.01" class="input-cell w-full rounded-lg px-2 py-1 text-xs font-mono font-semibold" />
+      <!-- Collapsible Rates & Fees Drawer (Hidden by default for Clean Minimal view) -->
+      <div id="ratesDrawer" class="hidden panel rounded-xl p-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">
+          <div>
+            <label for="rateUsdMyr" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">USD → MYR</label>
+            <input id="rateUsdMyr" type="number" step="0.0001" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
+          <div>
+            <label for="rateUsdIdr" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">USD → IDR</label>
+            <input id="rateUsdIdr" type="number" step="0.01" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">MYR → IDR</label>
+            <div id="displayMyrIdr" class="w-full px-2.5 py-1.5 text-xs font-mono tabular text-zinc-300 bg-zinc-950/60 border border-zinc-800/80 rounded-lg">4,365.71</div>
+          </div>
+          <div>
+            <label for="rateEldoradoPct" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">Eldorado %</label>
+            <input id="rateEldoradoPct" type="number" step="0.1" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
+          <div>
+            <label for="rateSkrillPct" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">Skrill %</label>
+            <input id="rateSkrillPct" type="number" step="0.1" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
+          <div>
+            <label for="rateSkrillFlat" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">Skrill Flat $</label>
+            <input id="rateSkrillFlat" type="number" step="0.01" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
+          <div>
+            <label for="rateSkrillFx" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">Skrill FX</label>
+            <input id="rateSkrillFx" type="number" step="0.0001" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
+          <div>
+            <label for="rateBankPct" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">Bank %</label>
+            <input id="rateBankPct" type="number" step="0.05" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
+          <div>
+            <label for="rateMinBankFee" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500 mb-1">Min Bank RM</label>
+            <input id="rateMinBankFee" type="number" step="0.01" class="form-input w-full px-2.5 py-1.5 text-xs font-mono tabular" />
+          </div>
         </div>
       </div>
+
+      <!-- Minimal Navigation Tabs -->
+      <nav id="mainNav" class="flex flex-wrap items-center gap-1.5 border-b border-zinc-800/80 pb-3" role="tablist" aria-label="Application Views"></nav>
     </header>
-
-    <!-- Navigation Tabs -->
-    <nav id="mainNav" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Application Views"></nav>
 
     <!-- Main Dynamic Content -->
     <main id="tabContent" class="space-y-5"></main>
 
-    <!-- Supabase Cloud Sync & JSON Backup Modal -->
-    <div id="cloudSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div class="glass-card rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto table-scroll">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-cyan-300">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-              </svg>
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-white">Cloud Sync (Supabase) &amp; Backup</h3>
-              <p class="text-[11px] text-slate-400">Sync via REST API to <code class="text-teal-300 font-mono">/rest/v1/zemiiistore_tracker</code></p>
-            </div>
+    <!-- Cloud Sync Modal -->
+    <div id="cloudSyncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="panel rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-5 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Supabase Cloud Sync</h3>
+            <p class="text-[11px] text-zinc-500 mt-0.5 font-mono">/rest/v1/zemiiistore_tracker</p>
           </div>
-          <button id="cloudModalClose" type="button" class="text-slate-400 hover:text-white text-2xl leading-none px-1">&times;</button>
+          <button id="cloudModalClose" type="button" class="text-zinc-500 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
-        <!-- Supabase Credentials -->
         <div class="space-y-3">
           <div>
-            <label for="sbUrl" class="block text-xs font-medium text-slate-300 mb-1">Supabase Project URL</label>
-            <input id="sbUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="input-cell w-full rounded-xl px-3 py-2 text-xs font-mono" />
+            <label for="sbUrl" class="block text-[11px] font-medium text-zinc-400 mb-1">Project URL</label>
+            <input id="sbUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="form-input w-full px-3 py-2 text-xs font-mono" />
           </div>
           <div>
-            <label for="sbKey" class="block text-xs font-medium text-slate-300 mb-1">Supabase anon / public API Key</label>
-            <input id="sbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="input-cell w-full rounded-xl px-3 py-2 text-xs font-mono" />
+            <label for="sbKey" class="block text-[11px] font-medium text-zinc-400 mb-1">Publishable / anon Key</label>
+            <input id="sbKey" type="password" placeholder="sb_publishable_..." class="form-input w-full px-3 py-2 text-xs font-mono" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="sbTrackerId" class="block text-xs font-medium text-slate-300 mb-1">Tracker ID</label>
-              <input id="sbTrackerId" type="text" placeholder="main" class="input-cell w-full rounded-xl px-3 py-2 text-xs font-mono" />
+              <label for="sbTrackerId" class="block text-[11px] font-medium text-zinc-400 mb-1">Tracker ID</label>
+              <input id="sbTrackerId" type="text" placeholder="main" class="form-input w-full px-3 py-2 text-xs font-mono" />
             </div>
-            <label class="flex items-center gap-2.5 rounded-xl bg-slate-900/70 border border-slate-800 px-3 py-2 cursor-pointer self-end">
-              <input id="sbAutoSave" type="checkbox" class="w-4 h-4 accent-teal-500 rounded" />
-              <div class="text-xs font-semibold text-white">Auto-Save to Cloud</div>
+            <label class="flex items-center gap-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2 cursor-pointer self-end h-[34px]">
+              <input id="sbAutoSave" type="checkbox" class="w-3.5 h-3.5 accent-teal-500 rounded" />
+              <span class="text-xs text-zinc-300">Auto-save</span>
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button id="btnSbSaveConfig" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 transition active:scale-95">
-              Save Credentials
-            </button>
-            <button id="btnSbPush" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 transition active:scale-95">
-              ↑ Push to Cloud
-            </button>
-            <button id="btnSbPull" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 transition active:scale-95">
-              ↓ Pull from Cloud
-            </button>
+            <button id="btnSbSaveConfig" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition">Save</button>
+            <button id="btnSbPush" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition">↑ Push</button>
+            <button id="btnSbPull" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-100 transition">↓ Pull</button>
           </div>
-          <p id="sbLastSyncNote" class="text-[11px] text-slate-400">Credentials are stored only in your browser's localStorage.</p>
+          <p id="sbLastSyncNote" class="text-[11px] text-zinc-500">Credentials are stored locally in your browser.</p>
         </div>
 
-        <!-- Offline JSON Backup Fallback -->
-        <div class="pt-4 border-t border-slate-800 space-y-2.5">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Offline Fallback — JSON Backup</h4>
-          <p class="text-[11px] text-slate-400">Download a complete snapshot of all FX rates, month ledgers, services, and simulator settings as a single JSON file.</p>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button id="btnExportJson" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition flex items-center gap-1.5 active:scale-95">
-              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              Export JSON Backup
-            </button>
-            <label for="inputImportJson" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition flex items-center gap-1.5 cursor-pointer active:scale-95">
-              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              Import JSON Backup
+        <div class="pt-4 border-t border-zinc-800 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-zinc-500">Offline Backup</span>
+          <div class="flex items-center gap-2">
+            <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">Export JSON</button>
+            <label for="inputImportJson" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer">
+              Import JSON
               <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
             </label>
           </div>
@@ -259,57 +243,44 @@
       </div>
     </div>
 
-    <!-- New Month Ledger Modal -->
-    <div id="newMonthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div class="glass-card rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+    <!-- New Month Modal -->
+    <div id="newMonthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="panel rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-white">Add New Month Ledger</h3>
-          <button id="newMonthClose" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+          <h3 class="text-sm font-semibold text-white">New Month Ledger</h3>
+          <button id="newMonthClose" type="button" class="text-zinc-500 hover:text-white text-xl leading-none">&times;</button>
         </div>
         <div class="space-y-3">
-          <div>
-            <label for="newMonthName" class="block text-xs font-medium text-slate-300 mb-1">Month / Ledger Name</label>
-            <input id="newMonthName" type="text" placeholder="e.g., December 2026, January 2027" class="input-cell w-full rounded-xl px-3 py-2 text-sm" />
-          </div>
-          <label class="flex items-center gap-2.5 rounded-xl bg-slate-900/70 border border-slate-800 p-3 cursor-pointer">
-            <input id="newMonthTemplate" type="checkbox" class="w-4 h-4 accent-teal-500 rounded" />
-            <div>
-              <div class="text-xs font-semibold text-white">Include 1 sample trade row</div>
-              <div class="text-[11px] text-slate-400">Starts pre-filled so you can edit values immediately.</div>
-            </div>
+          <input id="newMonthName" type="text" placeholder="e.g., January 2027" class="form-input w-full px-3 py-2 text-sm" />
+          <label class="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer">
+            <input id="newMonthTemplate" type="checkbox" class="w-3.5 h-3.5 accent-teal-500 rounded" />
+            Include 1 sample trade row
           </label>
         </div>
-        <div class="flex justify-end gap-2.5 pt-1">
-          <button id="newMonthCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">Cancel</button>
-          <button id="newMonthCreate" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 transition">Create Ledger</button>
+        <div class="flex justify-end gap-2">
+          <button id="newMonthCancel" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-300 border border-zinc-800">Cancel</button>
+          <button id="newMonthCreate" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Create</button>
         </div>
       </div>
     </div>
 
-    <!-- Custom Confirm Modal -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div class="glass-card rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-        <h3 class="text-base font-bold text-white" id="confirmTitle">Confirm Action</h3>
-        <p class="text-xs text-slate-300 leading-relaxed" id="confirmMessage">Are you sure you want to proceed?</p>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button id="confirmCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">Cancel</button>
-          <button id="confirmOk" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Confirm</button>
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="panel rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+        <h3 class="text-sm font-semibold text-white" id="confirmTitle">Confirm</h3>
+        <p class="text-xs text-zinc-400 leading-relaxed" id="confirmMessage"></p>
+        <div class="flex justify-end gap-2">
+          <button id="confirmCancel" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-300 border border-zinc-800">Cancel</button>
+          <button id="confirmOk" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Confirm</button>
         </div>
       </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-teal-500/40 bg-slate-900/95 px-4 py-3 text-xs font-medium text-teal-100 shadow-2xl shadow-black/50 backdrop-blur"></div>
-
-    <footer class="text-center text-[11px] text-slate-500 pt-2 pb-6">
-      ZEMIIISTORE — Flip Tracker &amp; Service Ledger &bull; LocalStorage + Supabase Cloud Sync + JSON Backup
-    </footer>
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-xs rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2.5 text-xs text-zinc-100 shadow-2xl"></div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. DEFAULT CONFIGURATION & SEED DATA
-    // =========================================================================
     const STORAGE_KEY = 'zemiiistore_flip_tracker_v2';
     const CLOUD_CFG_KEY = 'zemiiistore_supabase_cfg_v1';
 
@@ -333,24 +304,14 @@
     };
 
     const DEFAULT_MONTHS = [
-      { key: 'october', label: 'October', isDefault: true },
-      { key: 'november', label: 'November', isDefault: true },
+      { key: 'december-2026', label: 'December 2026', isDefault: true },
     ];
 
     const DEFAULT_TRADES = {
-      october: [
-        { id: 'oct-1', name: 'Sample Skin #1 (Batch Head)', buyCur: 'IDR', buyPrice: 185000, platform: 'Eldorado (USD)', grossSell: 18.00, eldoradoFeePct: 15, batchFirst: true },
-        { id: 'oct-2', name: 'Sample Skin #2 (Batched)', buyCur: 'IDR', buyPrice: 150000, platform: 'Eldorado (USD)', grossSell: 15.50, eldoradoFeePct: 15, batchFirst: true },
-        { id: 'oct-3', name: 'Sample Skin #3 (Batched)', buyCur: 'MYR', buyPrice: 40.00, platform: 'Eldorado (USD)', grossSell: 16.99, eldoradoFeePct: 15, batchFirst: true },
-      ],
-      november: [
-        { id: 'nov-1', name: 'November Skin #1 (Batch Head)', buyCur: 'IDR', buyPrice: 200000, platform: 'Eldorado (USD)', grossSell: 22.00, eldoradoFeePct: 15, batchFirst: true },
-      ]
+      'december-2026': []
     };
 
-    const DEFAULT_SERVICES = [
-      { id: 'srv-1', name: '6 Pets Boost - Throw An Egg Into Space', buyer: 'player_alex99', platform: 'Eldorado (USD)', grossSell: 10.00, eldoradoFeePct: 15, batchFirst: true },
-    ];
+    const DEFAULT_SERVICES = [];
 
     const DEFAULT_CLOUD_CFG = {
       url: '',
@@ -359,27 +320,18 @@
       autoSave: true,
     };
 
-    // App State
     let state = loadState();
     let cloudCfg = loadCloudCfg();
-    let activeTab = 'summary';
+    let activeTab = 'service';
     let cloudSyncTimer = null;
 
-    function deepClone(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
     function normalizeState(rawObj) {
       const parsed = rawObj && typeof rawObj === 'object' ? rawObj : {};
-      const months = Array.isArray(parsed.months) && parsed.months.length > 0
-        ? parsed.months
-        : deepClone(DEFAULT_MONTHS);
-      const trades = parsed.trades && typeof parsed.trades === 'object'
-        ? parsed.trades
-        : deepClone(DEFAULT_TRADES);
-      months.forEach((m) => {
-        if (!Array.isArray(trades[m.key])) trades[m.key] = [];
-      });
+      const months = Array.isArray(parsed.months) && parsed.months.length > 0 ? parsed.months : deepClone(DEFAULT_MONTHS);
+      const trades = parsed.trades && typeof parsed.trades === 'object' ? parsed.trades : deepClone(DEFAULT_TRADES);
+      months.forEach((m) => { if (!Array.isArray(trades[m.key])) trades[m.key] = []; });
       return {
         config: { ...deepClone(DEFAULT_CONFIG), ...(parsed.config || {}) },
         months,
@@ -392,10 +344,8 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('zemiiistore_flip_tracker_v1');
-        if (!raw) return normalizeState({});
-        return normalizeState(JSON.parse(raw));
-      } catch (err) {
-        console.error('Failed to load state:', err);
+        return raw ? normalizeState(JSON.parse(raw)) : normalizeState({});
+      } catch {
         return normalizeState({});
       }
     }
@@ -403,20 +353,14 @@
     function loadCloudCfg() {
       try {
         const raw = localStorage.getItem(CLOUD_CFG_KEY);
-        if (!raw) return deepClone(DEFAULT_CLOUD_CFG);
-        return { ...deepClone(DEFAULT_CLOUD_CFG), ...JSON.parse(raw) };
-      } catch (err) {
-        console.error('Failed to load cloud config:', err);
+        return raw ? { ...deepClone(DEFAULT_CLOUD_CFG), ...JSON.parse(raw) } : deepClone(DEFAULT_CLOUD_CFG);
+      } catch {
         return deepClone(DEFAULT_CLOUD_CFG);
       }
     }
 
     function saveCloudCfg() {
-      try {
-        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
-      } catch (err) {
-        console.error('Failed to save cloud config:', err);
-      }
+      try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch {}
     }
 
     function hasCloudCredentials() {
@@ -426,61 +370,35 @@
     function setCloudStatus(mode, label) {
       const dot = document.getElementById('cloudStatusDot');
       const text = document.getElementById('cloudStatusText');
-      const badge = document.getElementById('cloudStatusBadge');
-      if (!dot || !text || !badge) return;
-
+      if (!dot || !text) return;
       text.textContent = label;
-      dot.className = 'w-2 h-2 rounded-full ';
-      badge.className = 'px-2.5 py-1.5 rounded-full text-[11px] font-semibold border flex items-center gap-1.5 ';
-
-      if (mode === 'synced') {
-        dot.className += 'bg-emerald-400';
-        badge.className += 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
-      } else if (mode === 'saving') {
-        dot.className += 'bg-amber-400 animate-pulse';
-        badge.className += 'border-amber-500/40 bg-amber-500/15 text-amber-200';
-      } else if (mode === 'error') {
-        dot.className += 'bg-rose-400';
-        badge.className += 'border-rose-500/40 bg-rose-500/15 text-rose-300';
-      } else {
-        dot.className += 'bg-slate-400';
-        badge.className += 'border-slate-700 bg-slate-900/90 text-slate-300';
-      }
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        mode === 'synced' ? 'bg-emerald-400' :
+        mode === 'saving' ? 'bg-amber-400 animate-pulse' :
+        mode === 'error' ? 'bg-rose-400' : 'bg-zinc-500'
+      );
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.error('Failed to save state to localStorage:', err);
-      }
-
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       if (hasCloudCredentials() && cloudCfg.autoSave) {
         setCloudStatus('saving', 'Saving...');
         clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(() => {
-          pushToSupabase(true);
-        }, 900);
+        cloudSyncTimer = setTimeout(() => pushToSupabase(true), 900);
       } else if (!hasCloudCredentials()) {
-        setCloudStatus('offline', 'Offline / Local');
+        setCloudStatus('offline', 'Local');
       }
     }
 
-    // =========================================================================
-    // 2. SUPABASE REST API SYNC ENGINE
-    // =========================================================================
     function getSupabaseEndpoint() {
-      const base = cloudCfg.url.trim().replace(/\/+$/, '');
-      return `${base}/rest/v1/zemiiistore_tracker`;
+      return `${cloudCfg.url.trim().replace(/\/+$/, '')}/rest/v1/zemiiistore_tracker`;
     }
 
     async function pushToSupabase(silent = false) {
       if (!hasCloudCredentials()) {
-        if (!silent) showToast('Please enter Supabase URL, anon key, and Tracker ID first.');
-        setCloudStatus('offline', 'Offline / Local');
+        if (!silent) showToast('Enter Supabase URL & Key first.');
         return;
       }
-
       setCloudStatus('saving', 'Saving...');
       try {
         const res = await fetch(getSupabaseEndpoint(), {
@@ -497,105 +415,80 @@
             updated_at: new Date().toISOString(),
           }),
         });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText || 'Request failed'}`);
-        }
-
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setCloudStatus('synced', `Synced ${timeStr}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setCloudStatus('synced', `Synced ${t}`);
         const note = document.getElementById('sbLastSyncNote');
-        if (note) note.textContent = `Last pushed to Cloud at ${timeStr} (ID: ${cloudCfg.trackerId}).`;
-        if (!silent) showToast('Pushed tracker data to Supabase Cloud.');
+        if (note) note.textContent = `Last pushed at ${t} (ID: ${cloudCfg.trackerId}).`;
+        if (!silent) showToast('Pushed to Supabase.');
       } catch (err) {
-        console.error('Supabase push failed:', err);
-        setCloudStatus('error', 'Sync Error');
-        if (!silent) showToast(`Cloud push failed: ${err.message}`);
+        setCloudStatus('error', 'Sync error');
+        if (!silent) showToast(`Push failed: ${err.message}`);
       }
     }
 
     async function pullFromSupabase(silent = false) {
       if (!hasCloudCredentials()) {
-        if (!silent) showToast('Please enter Supabase URL, anon key, and Tracker ID first.');
+        if (!silent) showToast('Enter Supabase URL & Key first.');
         return;
       }
-
       setCloudStatus('saving', 'Pulling...');
       try {
         const id = encodeURIComponent(cloudCfg.trackerId.trim() || 'main');
-        const res = await fetch(`${getSupabaseEndpoint()}?id=eq.${id}&select=data,updated_at`, {
-          method: 'GET',
+        const res = await fetch(`${getSupabaseEndpoint()}?id=eq.${id}&select=data`, {
           headers: {
             'apikey': cloudCfg.anonKey.trim(),
             'Authorization': `Bearer ${cloudCfg.anonKey.trim()}`,
           },
         });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText || 'Request failed'}`);
-        }
-
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
-        if (!Array.isArray(rows) || rows.length === 0 || !rows[0].data) {
-          setCloudStatus('offline', 'Offline / Local');
-          if (!silent) showToast(`No cloud record found for Tracker ID "${cloudCfg.trackerId}". Try Push to Cloud first.`);
+        if (!rows.length || !rows[0].data) {
+          setCloudStatus('offline', 'Local');
+          if (!silent) showToast('No cloud data found.');
           return;
         }
-
         state = normalizeState(rows[0].data);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-        if (!state.months.some((m) => `month:${m.key}` === activeTab) && activeTab.startsWith('month:')) {
+        if (activeTab.startsWith('month:') && !state.months.some(m => `month:${m.key}` === activeTab)) {
           activeTab = 'summary';
         }
-
         syncTopBarInputs();
         renderNavTabs();
         renderActiveTab();
-
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setCloudStatus('synced', `Synced ${timeStr}`);
-        const note = document.getElementById('sbLastSyncNote');
-        if (note) note.textContent = `Last pulled from Cloud at ${timeStr} (ID: ${cloudCfg.trackerId}).`;
-        if (!silent) showToast('Pulled latest tracker data from Supabase Cloud.');
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setCloudStatus('synced', `Synced ${t}`);
+        if (!silent) showToast('Pulled latest data from Supabase.');
       } catch (err) {
-        console.error('Supabase pull failed:', err);
-        setCloudStatus('error', 'Sync Error');
-        if (!silent) showToast(`Cloud pull failed: ${err.message}`);
+        setCloudStatus('error', 'Sync error');
+        if (!silent) showToast(`Pull failed: ${err.message}`);
       }
     }
 
-    // =========================================================================
-    // 3. FORMATTING & NOTIFICATION HELPERS
-    // =========================================================================
-    function fmtNum(n, decimals = 2) {
-      const val = Number.isFinite(n) ? n : 0;
-      return val.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    // Formatters
+    function fmtNum(n, d = 2) {
+      return (Number.isFinite(n) ? n : 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     }
-    function fmtUsd(n) {
-      const val = Number.isFinite(n) ? n : 0;
-      return (val < -0.005 ? '-$' : '$') + fmtNum(Math.abs(val), 2);
-    }
-    function fmtMyr(n) {
-      const val = Number.isFinite(n) ? n : 0;
-      return (val < -0.005 ? '-RM ' : 'RM ') + fmtNum(Math.abs(val), 2);
-    }
-    function fmtIdr(n) {
-      const val = Number.isFinite(n) ? n : 0;
-      return (val < -0.5 ? '-Rp ' : 'Rp ') + fmtNum(Math.abs(val), 0);
-    }
+    function fmtUsd(n) { return (n < -0.004 ? '-$' : '$') + fmtNum(Math.abs(n), 2); }
+    function fmtMyr(n) { return (n < -0.004 ? '-RM ' : 'RM ') + fmtNum(Math.abs(n), 2); }
+    function fmtIdr(n) { return 'Rp ' + fmtNum(n, 0); }
     function fmtPct(n) { return fmtNum(n, 2) + '%'; }
+    function profitColor(val) {
+      if (val > 0.005) return 'text-emerald-400';
+      if (val < -0.005) return 'text-rose-400';
+      return 'text-zinc-300';
+    }
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
-      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function openConfirm(title, message, onConfirm) {
@@ -604,46 +497,26 @@
       document.getElementById('confirmMessage').textContent = message;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-
-      const cleanup = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-
-      document.getElementById('confirmOk').onclick = () => { cleanup(); onConfirm(); };
-      document.getElementById('confirmCancel').onclick = cleanup;
+      const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('confirmOk').onclick = () => { close(); onConfirm(); };
+      document.getElementById('confirmCancel').onclick = close;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    // =========================================================================
-    // 4. CORE FINANCIAL CALCULATION ENGINE (POOLED BATCH MATH)
-    // =========================================================================
+    // Core Math Engine (Pooled Batch Calculation)
     function getMyrToIdr() {
-      const { usdToMyr, usdToIdr } = state.config;
-      return usdToMyr > 0 ? usdToIdr / usdToMyr : 0;
+      return state.config.usdToMyr > 0 ? state.config.usdToIdr / state.config.usdToMyr : 0;
     }
 
-    // Computes per-row figures with NO false clamping to zero when flat fees apply.
-    // `applyFlat` controls whether this specific row carries the batch's flat Skrill fee & min bank fee floor
-    // (used for row display / CSV export). Batch totals ALWAYS pool non-local rows together accurately.
-    function calculateTrade(trade, applyFlat = false) {
+    function calculateTradeRow(trade, isBatchHead = false) {
       const cfg = state.config;
       const myrToIdr = getMyrToIdr();
       const buyPrice = Number(trade.buyPrice) || 0;
       const grossSell = Number(trade.grossSell) || 0;
-      const eldoradoFeePct = (Number(trade.eldoradoFeePct) || 0) / 100;
+      const eldoPct = (Number(trade.eldoradoFeePct) || 0) / 100;
       const skrillPct = cfg.skrillFeePct / 100;
       const bankPct = cfg.bankFeePct / 100;
 
-      let buyUsd = 0;
-      let buyMyr = 0;
+      let buyUsd = 0, buyMyr = 0;
       if (trade.buyCur === 'IDR') {
         buyUsd = cfg.usdToIdr > 0 ? buyPrice / cfg.usdToIdr : 0;
         buyMyr = myrToIdr > 0 ? buyPrice / myrToIdr : 0;
@@ -655,258 +528,162 @@
         buyMyr = buyPrice * cfg.usdToMyr;
       }
 
-      const isEldorado = trade.platform === 'Eldorado (USD)';
       const isLocal = trade.platform === 'Local (MYR)';
-
-      let eldoradoNet = 0;
-      let skrillFee = 0;
-      let skrillBal = 0;
-      let skrillConvertedMyr = 0;
-      let bankFee = 0;
-      let finalCashCimb = 0;
+      const isEldorado = trade.platform === 'Eldorado (USD)';
+      let eldoradoNet = 0, skrillFee = 0, skrillBal = 0, skrillConvertedMyr = 0, bankFee = 0, finalCashCimb = 0;
 
       if (isLocal) {
         skrillConvertedMyr = grossSell;
         finalCashCimb = grossSell;
       } else {
-        eldoradoNet = isEldorado ? grossSell * (1 - eldoradoFeePct) : grossSell;
-        const pctSkrillFee = eldoradoNet * skrillPct;
-        const flatFee = (applyFlat && eldoradoNet > 0) ? cfg.skrillFlatFee : 0;
-        skrillFee = pctSkrillFee + flatFee;
+        eldoradoNet = isEldorado ? grossSell * (1 - eldoPct) : grossSell;
+        const flat = isBatchHead ? cfg.skrillFlatFee : 0;
+        skrillFee = eldoradoNet > 0 ? eldoradoNet * skrillPct + flat : 0;
         skrillBal = eldoradoNet - skrillFee;
         skrillConvertedMyr = skrillBal * cfg.skrillFxRate;
-        const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
-        bankFee = applyFlat
-          ? Math.max(pctBankFee, cfg.minBankFee)
-          : pctBankFee;
+        bankFee = isBatchHead
+          ? Math.max(skrillConvertedMyr * bankPct, cfg.minBankFee)
+          : (skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0);
         finalCashCimb = skrillConvertedMyr - bankFee;
       }
 
       const trueProfitMyr = finalCashCimb - buyMyr;
       const trueProfitUsd = cfg.usdToMyr > 0 ? trueProfitMyr / cfg.usdToMyr : 0;
       const roiPct = buyMyr > 0 ? (trueProfitMyr / buyMyr) * 100 : 0;
-
-      return {
-        buyUsd,
-        buyMyr,
-        eldoradoNet,
-        skrillFee,
-        skrillBal,
-        skrillConvertedMyr,
-        bankFee,
-        finalCashCimb,
-        trueProfitMyr,
-        trueProfitUsd,
-        roiPct,
-      };
+      return { buyUsd, buyMyr, eldoradoNet, skrillFee, skrillBal, skrillConvertedMyr, bankFee, finalCashCimb, trueProfitMyr, trueProfitUsd, roiPct };
     }
 
     function summarizeMonth(monthKey) {
-      const list = state.trades[monthKey] || [];
       const cfg = state.config;
-      const myrToIdr = getMyrToIdr();
-      const skrillPct = cfg.skrillFeePct / 100;
-      const bankPct = cfg.bankFeePct / 100;
-
-      let capitalMyr = 0;
-      let grossSellUsd = 0;
-      let eldoradoNetUsd = 0;
-      let localCashMyr = 0;
-      let hasBatchFlag = false;
+      const list = state.trades[monthKey] || [];
+      let capitalMyr = 0, grossSellUsd = 0, localMyr = 0, eldoradoNetUsd = 0, batchedEldoNetUsd = 0, unbatchedEldoNetUsd = 0;
 
       list.forEach((t) => {
-        const buyPrice = Number(t.buyPrice) || 0;
-        if (t.buyCur === 'IDR') capitalMyr += myrToIdr > 0 ? buyPrice / myrToIdr : 0;
-        else if (t.buyCur === 'MYR') capitalMyr += buyPrice;
-        else capitalMyr += buyPrice * cfg.usdToMyr;
-
-        const gross = Number(t.grossSell) || 0;
+        const c = calculateTradeRow(t, false);
+        capitalMyr += c.buyMyr;
         if (t.platform === 'Local (MYR)') {
-          localCashMyr += gross;
+          localMyr += Number(t.grossSell) || 0;
         } else {
-          grossSellUsd += gross;
-          const eldoPct = t.platform === 'Eldorado (USD)' ? (Number(t.eldoradoFeePct) || 0) / 100 : 0;
-          eldoradoNetUsd += gross * (1 - eldoPct);
-          if (t.batchFirst) hasBatchFlag = true;
+          grossSellUsd += Number(t.grossSell) || 0;
+          eldoradoNetUsd += c.eldoradoNet;
+          if (t.batchFirst) batchedEldoNetUsd += c.eldoradoNet;
+          else unbatchedEldoNetUsd += c.eldoradoNet;
         }
       });
 
-      // Pool non-local orders together so $1 flat fee & RM 16.41 min bank fee are applied ONCE per batch
-      const applyBatchFees = hasBatchFlag && eldoradoNetUsd > 0;
-      const skrillFeesUsd = eldoradoNetUsd > 0
-        ? (eldoradoNetUsd * skrillPct) + (applyBatchFees ? cfg.skrillFlatFee : 0)
-        : 0;
-      const skrillBalUsd = eldoradoNetUsd - skrillFeesUsd;
-      const skrillConvertedMyr = skrillBalUsd * cfg.skrillFxRate;
-      const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
-      const bankFeesMyr = applyBatchFees
-        ? Math.max(pctBankFee, cfg.minBankFee)
-        : pctBankFee;
-      const pooledCimbMyr = eldoradoNetUsd > 0 ? (skrillConvertedMyr - bankFeesMyr) : 0;
-      const finalCashCimbMyr = pooledCimbMyr + localCashMyr;
+      const skrillPct = cfg.skrillFeePct / 100;
+      const bankPct = cfg.bankFeePct / 100;
 
+      const batchedSkrillFee = batchedEldoNetUsd > 0 ? batchedEldoNetUsd * skrillPct + cfg.skrillFlatFee : 0;
+      const batchedSkrillBal = batchedEldoNetUsd - batchedSkrillFee;
+      const batchedConvMyr = batchedSkrillBal * cfg.skrillFxRate;
+      const batchedBankFee = batchedEldoNetUsd > 0 ? Math.max(batchedConvMyr * bankPct, cfg.minBankFee) : 0;
+
+      const unbatchedSkrillFee = unbatchedEldoNetUsd * skrillPct;
+      const unbatchedSkrillBal = unbatchedEldoNetUsd - unbatchedSkrillFee;
+      const unbatchedConvMyr = unbatchedSkrillBal * cfg.skrillFxRate;
+      const unbatchedBankFee = unbatchedConvMyr > 0 ? unbatchedConvMyr * bankPct : 0;
+
+      const skrillFeesUsd = batchedSkrillFee + unbatchedSkrillFee;
+      const skrillBalUsd = batchedSkrillBal + unbatchedSkrillBal;
+      const skrillConvertedMyr = batchedConvMyr + unbatchedConvMyr + localMyr;
+      const bankFeesMyr = batchedBankFee + unbatchedBankFee;
+      const finalCashCimbMyr = skrillConvertedMyr - bankFeesMyr;
       const trueProfitMyr = finalCashCimbMyr - capitalMyr;
       const trueProfitUsd = cfg.usdToMyr > 0 ? trueProfitMyr / cfg.usdToMyr : 0;
       const roiPct = capitalMyr > 0 ? (trueProfitMyr / capitalMyr) * 100 : 0;
 
-      return {
-        count: list.length,
-        capitalMyr,
-        grossSellUsd,
-        eldoradoNetUsd,
-        skrillFeesUsd,
-        skrillBalUsd,
-        skrillConvertedMyr: skrillConvertedMyr + localCashMyr,
-        bankFeesMyr,
-        finalCashCimbMyr,
-        trueProfitMyr,
-        trueProfitUsd,
-        roiPct,
-        hasBatchFlag,
-      };
+      return { count: list.length, capitalMyr, grossSellUsd, eldoradoNetUsd, skrillFeesUsd, skrillBalUsd, skrillConvertedMyr, bankFeesMyr, finalCashCimbMyr, trueProfitMyr, trueProfitUsd, roiPct };
     }
 
-    function calculateService(srv, applyFlat = false) {
+    function calculateServiceRow(srv) {
       const cfg = state.config;
       const grossSell = Number(srv.grossSell) || 0;
-      const eldoradoFeePct = (Number(srv.eldoradoFeePct) || 0) / 100;
+      const eldoPct = (Number(srv.eldoradoFeePct) || 0) / 100;
       const skrillPct = cfg.skrillFeePct / 100;
       const bankPct = cfg.bankFeePct / 100;
-      const isEldorado = srv.platform === 'Eldorado (USD)';
       const isLocal = srv.platform === 'Local (MYR)';
+      const isEldorado = srv.platform === 'Eldorado (USD)';
 
-      let eldoradoNet = 0;
-      let skrillFee = 0;
-      let skrillBal = 0;
-      let skrillConvertedMyr = 0;
-      let bankFee = 0;
-      let finalCashCimb = 0;
-      let grossSellMyr = 0;
-
+      let eldoradoNet = 0, skrillFee = 0, skrillBal = 0, skrillConvertedMyr = 0, bankFee = 0, finalCashCimb = 0, grossSellMyr = 0;
       if (isLocal) {
         grossSellMyr = grossSell;
         skrillConvertedMyr = grossSell;
         finalCashCimb = grossSell;
       } else {
         grossSellMyr = grossSell * cfg.usdToMyr;
-        eldoradoNet = isEldorado ? grossSell * (1 - eldoradoFeePct) : grossSell;
-        const pctSkrillFee = eldoradoNet * skrillPct;
-        const flatFee = (applyFlat && eldoradoNet > 0) ? cfg.skrillFlatFee : 0;
-        skrillFee = pctSkrillFee + flatFee;
+        eldoradoNet = isEldorado ? grossSell * (1 - eldoPct) : grossSell;
+        skrillFee = eldoradoNet * skrillPct;
         skrillBal = eldoradoNet - skrillFee;
         skrillConvertedMyr = skrillBal * cfg.skrillFxRate;
-        const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
-        bankFee = applyFlat
-          ? Math.max(pctBankFee, cfg.minBankFee)
-          : pctBankFee;
+        bankFee = skrillConvertedMyr * bankPct;
         finalCashCimb = skrillConvertedMyr - bankFee;
       }
-
-      const pureProfitMyr = finalCashCimb;
-      const pureProfitUsd = cfg.usdToMyr > 0 ? pureProfitMyr / cfg.usdToMyr : 0;
+      const pureProfitUsd = cfg.usdToMyr > 0 ? finalCashCimb / cfg.usdToMyr : 0;
       const marginPct = grossSellMyr > 0 ? (finalCashCimb / grossSellMyr) * 100 : 0;
-
-      return {
-        eldoradoNet,
-        skrillFee,
-        skrillBal,
-        skrillConvertedMyr,
-        bankFee,
-        finalCashCimb,
-        pureProfitMyr,
-        pureProfitUsd,
-        marginPct,
-      };
+      return { eldoradoNet, skrillFee, skrillBal, skrillConvertedMyr, bankFee, finalCashCimb, pureProfitMyr: finalCashCimb, pureProfitUsd, marginPct };
     }
 
     function summarizeServices() {
-      const list = state.services || [];
       const cfg = state.config;
-      const skrillPct = cfg.skrillFeePct / 100;
-      const bankPct = cfg.bankFeePct / 100;
-
-      let grossSellUsd = 0;
-      let grossSellMyr = 0;
-      let eldoradoNetUsd = 0;
-      let localCashMyr = 0;
-      let hasBatchFlag = false;
+      const list = state.services || [];
+      let grossSellUsd = 0, grossSellMyr = 0, localMyr = 0, eldoradoNetUsd = 0, batchedEldoNetUsd = 0, unbatchedEldoNetUsd = 0;
 
       list.forEach((s) => {
-        const gross = Number(s.grossSell) || 0;
+        const c = calculateServiceRow(s);
         if (s.platform === 'Local (MYR)') {
-          grossSellMyr += gross;
-          localCashMyr += gross;
+          const g = Number(s.grossSell) || 0;
+          localMyr += g;
+          grossSellMyr += g;
         } else {
-          grossSellUsd += gross;
-          grossSellMyr += gross * cfg.usdToMyr;
-          const eldoPct = s.platform === 'Eldorado (USD)' ? (Number(s.eldoradoFeePct) || 0) / 100 : 0;
-          eldoradoNetUsd += gross * (1 - eldoPct);
-          if (s.batchFirst) hasBatchFlag = true;
+          const g = Number(s.grossSell) || 0;
+          grossSellUsd += g;
+          grossSellMyr += g * cfg.usdToMyr;
+          eldoradoNetUsd += c.eldoradoNet;
+          if (s.batchFirst) batchedEldoNetUsd += c.eldoradoNet;
+          else unbatchedEldoNetUsd += c.eldoradoNet;
         }
       });
 
-      // Pool ALL non-local service orders so flat $1 Skrill fee & min RM 16.41 bank fee apply ONCE to the pooled total
-      const applyBatchFees = hasBatchFlag && eldoradoNetUsd > 0;
-      const skrillFeesUsd = eldoradoNetUsd > 0
-        ? (eldoradoNetUsd * skrillPct) + (applyBatchFees ? cfg.skrillFlatFee : 0)
-        : 0;
-      const skrillBalUsd = eldoradoNetUsd - skrillFeesUsd;
-      const skrillConvertedMyr = skrillBalUsd * cfg.skrillFxRate;
-      const pctBankFee = skrillConvertedMyr > 0 ? skrillConvertedMyr * bankPct : 0;
-      const bankFeesMyr = applyBatchFees
-        ? Math.max(pctBankFee, cfg.minBankFee)
-        : pctBankFee;
-      const pooledCimbMyr = eldoradoNetUsd > 0 ? (skrillConvertedMyr - bankFeesMyr) : 0;
-      const finalCashCimbMyr = pooledCimbMyr + localCashMyr;
+      const skrillPct = cfg.skrillFeePct / 100;
+      const bankPct = cfg.bankFeePct / 100;
 
+      const batchedSkrillFee = batchedEldoNetUsd > 0 ? batchedEldoNetUsd * skrillPct + cfg.skrillFlatFee : 0;
+      const batchedSkrillBal = batchedEldoNetUsd - batchedSkrillFee;
+      const batchedConvMyr = batchedSkrillBal * cfg.skrillFxRate;
+      const batchedBankFee = batchedEldoNetUsd > 0 ? Math.max(batchedConvMyr * bankPct, cfg.minBankFee) : 0;
+
+      const unbatchedSkrillFee = unbatchedEldoNetUsd * skrillPct;
+      const unbatchedSkrillBal = unbatchedEldoNetUsd - unbatchedSkrillFee;
+      const unbatchedConvMyr = unbatchedSkrillBal * cfg.skrillFxRate;
+      const unbatchedBankFee = unbatchedConvMyr > 0 ? unbatchedConvMyr * bankPct : 0;
+
+      const skrillFeesUsd = batchedSkrillFee + unbatchedSkrillFee;
+      const skrillBalUsd = batchedSkrillBal + unbatchedSkrillBal;
+      const skrillConvertedMyr = batchedConvMyr + unbatchedConvMyr + localMyr;
+      const bankFeesMyr = batchedBankFee + unbatchedBankFee;
+      const finalCashCimbMyr = skrillConvertedMyr - bankFeesMyr;
       const trueProfitMyr = finalCashCimbMyr;
       const trueProfitUsd = cfg.usdToMyr > 0 ? trueProfitMyr / cfg.usdToMyr : 0;
       const roiPct = grossSellMyr > 0 ? (finalCashCimbMyr / grossSellMyr) * 100 : 0;
 
-      return {
-        count: list.length,
-        capitalMyr: 0,
-        grossSellUsd,
-        grossSellMyr,
-        eldoradoNetUsd,
-        skrillFeesUsd,
-        skrillBalUsd,
-        skrillConvertedMyr: skrillConvertedMyr + localCashMyr,
-        bankFeesMyr,
-        finalCashCimbMyr,
-        trueProfitMyr,
-        trueProfitUsd,
-        roiPct,
-        hasBatchFlag,
-      };
+      return { count: list.length, capitalMyr: 0, grossSellUsd, grossSellMyr, eldoradoNetUsd, skrillFeesUsd, skrillBalUsd, skrillConvertedMyr, bankFeesMyr, finalCashCimbMyr, trueProfitMyr, trueProfitUsd, roiPct };
     }
 
     function combineMany(list) {
-      const res = {
-        count: 0, capitalMyr: 0, grossSellUsd: 0, eldoradoNetUsd: 0,
-        skrillFeesUsd: 0, skrillBalUsd: 0, skrillConvertedMyr: 0,
-        bankFeesMyr: 0, finalCashCimbMyr: 0, trueProfitMyr: 0, trueProfitUsd: 0, roiPct: 0,
-      };
-      list.forEach((s) => {
-        res.count += s.count;
-        res.capitalMyr += s.capitalMyr;
-        res.grossSellUsd += s.grossSellUsd;
-        res.eldoradoNetUsd += s.eldoradoNetUsd;
-        res.skrillFeesUsd += s.skrillFeesUsd;
-        res.skrillBalUsd += s.skrillBalUsd;
-        res.skrillConvertedMyr += s.skrillConvertedMyr;
-        res.bankFeesMyr += s.bankFeesMyr;
-        res.finalCashCimbMyr += s.finalCashCimbMyr;
-        res.trueProfitMyr += s.trueProfitMyr;
-        res.trueProfitUsd += s.trueProfitUsd;
+      const r = { count: 0, capitalMyr: 0, grossSellUsd: 0, eldoradoNetUsd: 0, skrillFeesUsd: 0, skrillBalUsd: 0, skrillConvertedMyr: 0, bankFeesMyr: 0, finalCashCimbMyr: 0, trueProfitMyr: 0, trueProfitUsd: 0, roiPct: 0 };
+      list.forEach(s => {
+        r.count += s.count; r.capitalMyr += s.capitalMyr; r.grossSellUsd += s.grossSellUsd;
+        r.eldoradoNetUsd += s.eldoradoNetUsd; r.skrillFeesUsd += s.skrillFeesUsd;
+        r.skrillBalUsd += s.skrillBalUsd; r.skrillConvertedMyr += s.skrillConvertedMyr;
+        r.bankFeesMyr += s.bankFeesMyr; r.finalCashCimbMyr += s.finalCashCimbMyr;
+        r.trueProfitMyr += s.trueProfitMyr; r.trueProfitUsd += s.trueProfitUsd;
       });
-      res.roiPct = res.capitalMyr > 0 ? (res.trueProfitMyr / res.capitalMyr) * 100 : 0;
-      return res;
+      r.roiPct = r.capitalMyr > 0 ? (r.trueProfitMyr / r.capitalMyr) * 100 : 0;
+      return r;
     }
 
-    // =========================================================================
-    // 5. GLOBAL TOP BAR, MODALS & EXPORT HANDLERS
-    // =========================================================================
+    // Header & Modals
     function syncTopBarInputs() {
       const c = state.config;
       document.getElementById('rateUsdMyr').value = c.usdToMyr;
@@ -918,49 +695,35 @@
       document.getElementById('rateSkrillFx').value = c.skrillFxRate;
       document.getElementById('rateBankPct').value = c.bankFeePct;
       document.getElementById('rateMinBankFee').value = c.minBankFee;
+      document.getElementById('headerRateSummary').textContent = `1 USD = RM ${fmtNum(c.usdToMyr, 4)} • Skrill FX ${fmtNum(c.skrillFxRate, 4)}`;
     }
 
     function bindTopBarEvents() {
+      document.getElementById('btnToggleRates').addEventListener('click', () => {
+        document.getElementById('ratesDrawer').classList.toggle('hidden');
+      });
+
       const map = {
-        rateUsdMyr: 'usdToMyr',
-        rateUsdIdr: 'usdToIdr',
-        rateEldoradoPct: 'eldoradoFeePct',
-        rateSkrillPct: 'skrillFeePct',
-        rateSkrillFlat: 'skrillFlatFee',
-        rateSkrillFx: 'skrillFxRate',
-        rateBankPct: 'bankFeePct',
-        rateMinBankFee: 'minBankFee',
+        rateUsdMyr: 'usdToMyr', rateUsdIdr: 'usdToIdr', rateEldoradoPct: 'eldoradoFeePct',
+        rateSkrillPct: 'skrillFeePct', rateSkrillFlat: 'skrillFlatFee', rateSkrillFx: 'skrillFxRate',
+        rateBankPct: 'bankFeePct', rateMinBankFee: 'minBankFee',
       };
-      Object.entries(map).forEach(([elId, key]) => {
-        document.getElementById(elId).addEventListener('input', (e) => {
-          const val = parseFloat(e.target.value);
-          state.config[key] = Number.isFinite(val) ? val : 0;
-          document.getElementById('displayMyrIdr').textContent = fmtNum(getMyrToIdr(), 2);
+      Object.entries(map).forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.config[key] = parseFloat(e.target.value) || 0;
+          syncTopBarInputs();
           saveState();
           renderActiveTab();
         });
       });
 
       document.getElementById('btnResetDefaults').addEventListener('click', () => {
-        openConfirm(
-          'Reset All Rates & Data?',
-          'This will restore the default FX rates, simulator sample deal, October/November ledgers, and sample Service Ledger entries. Any custom months will be removed.',
-          () => {
-            state = {
-              config: deepClone(DEFAULT_CONFIG),
-              months: deepClone(DEFAULT_MONTHS),
-              trades: deepClone(DEFAULT_TRADES),
-              services: deepClone(DEFAULT_SERVICES),
-              simulator: deepClone(DEFAULT_SIMULATOR),
-            };
-            activeTab = 'summary';
-            saveState();
-            syncTopBarInputs();
-            renderNavTabs();
-            renderActiveTab();
-            showToast('Defaults restored successfully.');
-          }
-        );
+        openConfirm('Reset All Data?', 'Restores default FX rates and clears local ledgers.', () => {
+          state = { config: deepClone(DEFAULT_CONFIG), months: deepClone(DEFAULT_MONTHS), trades: deepClone(DEFAULT_TRADES), services: deepClone(DEFAULT_SERVICES), simulator: deepClone(DEFAULT_SIMULATOR) };
+          activeTab = 'summary';
+          saveState(); syncTopBarInputs(); renderNavTabs(); renderActiveTab();
+          showToast('Defaults restored.');
+        });
       });
 
       document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
@@ -968,192 +731,114 @@
 
     function bindCloudModalEvents() {
       const modal = document.getElementById('cloudSyncModal');
-      const openBtn = document.getElementById('btnOpenCloudSync');
-      const closeBtn = document.getElementById('cloudModalClose');
-
-      const openModal = () => {
+      document.getElementById('btnOpenCloudSync').addEventListener('click', () => {
         document.getElementById('sbUrl').value = cloudCfg.url || '';
         document.getElementById('sbKey').value = cloudCfg.anonKey || '';
         document.getElementById('sbTrackerId').value = cloudCfg.trackerId || 'main';
         document.getElementById('sbAutoSave').checked = Boolean(cloudCfg.autoSave);
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      };
-      const closeModal = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      });
+      document.getElementById('cloudModalClose').addEventListener('click', () => {
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+      });
 
-      openBtn.addEventListener('click', openModal);
-      closeBtn.addEventListener('click', closeModal);
+      const readCfg = () => {
+        cloudCfg.url = document.getElementById('sbUrl').value.trim();
+        cloudCfg.anonKey = document.getElementById('sbKey').value.trim();
+        cloudCfg.trackerId = document.getElementById('sbTrackerId').value.trim() || 'main';
+        cloudCfg.autoSave = document.getElementById('sbAutoSave').checked;
+        saveCloudCfg();
+      };
 
       document.getElementById('btnSbSaveConfig').addEventListener('click', () => {
-        cloudCfg.url = document.getElementById('sbUrl').value.trim();
-        cloudCfg.anonKey = document.getElementById('sbKey').value.trim();
-        cloudCfg.trackerId = document.getElementById('sbTrackerId').value.trim() || 'main';
-        cloudCfg.autoSave = document.getElementById('sbAutoSave').checked;
-        saveCloudCfg();
-        if (hasCloudCredentials()) {
-          setCloudStatus('synced', 'Ready (Saved)');
-          showToast('Supabase credentials saved locally.');
-        } else {
-          setCloudStatus('offline', 'Offline / Local');
-          showToast('Credentials cleared — using Offline / Local mode.');
-        }
+        readCfg();
+        setCloudStatus(hasCloudCredentials() ? 'synced' : 'offline', hasCloudCredentials() ? 'Ready' : 'Local');
+        showToast('Credentials saved.');
       });
+      document.getElementById('btnSbPush').addEventListener('click', () => { readCfg(); pushToSupabase(false); });
+      document.getElementById('btnSbPull').addEventListener('click', () => { readCfg(); pullFromSupabase(false); });
 
-      document.getElementById('btnSbPush').addEventListener('click', () => {
-        cloudCfg.url = document.getElementById('sbUrl').value.trim();
-        cloudCfg.anonKey = document.getElementById('sbKey').value.trim();
-        cloudCfg.trackerId = document.getElementById('sbTrackerId').value.trim() || 'main';
-        cloudCfg.autoSave = document.getElementById('sbAutoSave').checked;
-        saveCloudCfg();
-        pushToSupabase(false);
-      });
-
-      document.getElementById('btnSbPull').addEventListener('click', () => {
-        cloudCfg.url = document.getElementById('sbUrl').value.trim();
-        cloudCfg.anonKey = document.getElementById('sbKey').value.trim();
-        cloudCfg.trackerId = document.getElementById('sbTrackerId').value.trim() || 'main';
-        cloudCfg.autoSave = document.getElementById('sbAutoSave').checked;
-        saveCloudCfg();
-        pullFromSupabase(false);
-      });
-
-      // JSON Export
       document.getElementById('btnExportJson').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = `ZEMIIISTORE_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
+        a.href = URL.createObjectURL(blob);
+        a.download = `ZEMIIISTORE_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Exported JSON backup.');
+        showToast('Exported JSON.');
       });
 
-      // JSON Import
       document.getElementById('inputImportJson').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
+        const r = new FileReader();
+        r.onload = (ev) => {
           try {
-            const parsed = JSON.parse(String(ev.target.result));
-            state = normalizeState(parsed);
-            activeTab = 'summary';
-            saveState();
-            syncTopBarInputs();
-            renderNavTabs();
-            renderActiveTab();
-            closeModal();
-            showToast('Imported JSON backup successfully.');
-          } catch (err) {
-            console.error('JSON import failed:', err);
-            showToast('Invalid JSON backup file.');
-          } finally {
-            e.target.value = '';
-          }
+            state = normalizeState(JSON.parse(String(ev.target.result)));
+            saveState(); syncTopBarInputs(); renderNavTabs(); renderActiveTab();
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+            showToast('Imported JSON backup.');
+          } catch { showToast('Invalid JSON file.'); }
+          e.target.value = '';
         };
-        reader.readAsText(file);
+        r.readAsText(file);
+      });
+    }
+
+    function bindNewMonthModal() {
+      const modal = document.getElementById('newMonthModal');
+      const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+      document.getElementById('newMonthClose').addEventListener('click', close);
+      document.getElementById('newMonthCancel').addEventListener('click', close);
+      document.getElementById('newMonthCreate').addEventListener('click', () => {
+        const name = document.getElementById('newMonthName').value.trim();
+        if (!name) return showToast('Enter a month name.');
+        let key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'month';
+        let n = 2; while (state.months.some(m => m.key === key)) key = `${key}-${n++}`;
+        state.months.push({ key, label: name, isDefault: false });
+        state.trades[key] = document.getElementById('newMonthTemplate').checked
+          ? [{ id: `${key}-1`, name: 'Sample Trade', buyCur: 'IDR', buyPrice: 150000, platform: 'Eldorado (USD)', grossSell: 15.00, eldoradoFeePct: state.config.eldoradoFeePct, batchFirst: true }]
+          : [];
+        activeTab = `month:${key}`;
+        saveState(); close(); renderNavTabs(); renderActiveTab();
+        showToast(`Created ${name}.`);
       });
     }
 
     function exportCsv() {
-      const headers = [
-        'Type / Month', 'Order / Trade #', 'Item / Service Name', 'Buyer / Username', 'Buy Cur', 'Buy Price (Native)',
-        'Buy Price (USD)', 'Buy Cost (MYR)', 'Sell Platform', 'Gross Sell ($)',
-        'Eldorado Fee %', 'In Batch', 'Eldorado Net ($)', 'Skrill Fee ($)',
-        'Skrill Bal ($)', 'Skrill Conv (MYR)', 'Bank Fee (RM)',
-        'Final Cash in CIMB (RM)', 'True Profit (MYR)', 'True Profit ($)', 'ROI / Margin %'
-      ];
-      const rows = [headers.join(',')];
-
-      state.months.forEach((m) => {
-        const list = state.trades[m.key] || [];
-        let flatApplied = false;
-        list.forEach((t, idx) => {
-          const isNonLocal = t.platform !== 'Local (MYR)';
-          const applyFlat = isNonLocal && Boolean(t.batchFirst) && !flatApplied;
-          if (applyFlat) flatApplied = true;
-          const c = calculateTrade(t, applyFlat);
-          const safeName = `"${String(t.name || '').replace(/"/g, '""')}"`;
-          rows.push([
-            `"${m.label}"`, idx + 1, safeName, '""', t.buyCur, t.buyPrice,
-            c.buyUsd.toFixed(2), c.buyMyr.toFixed(2), `"${t.platform}"`, Number(t.grossSell || 0).toFixed(2),
-            t.eldoradoFeePct, t.batchFirst ? 'Yes' : 'No',
-            c.eldoradoNet.toFixed(2), c.skrillFee.toFixed(2), c.skrillBal.toFixed(2),
-            c.skrillConvertedMyr.toFixed(2), c.bankFee.toFixed(2), c.finalCashCimb.toFixed(2),
-            c.trueProfitMyr.toFixed(2), c.trueProfitUsd.toFixed(2), c.roiPct.toFixed(2)
-          ].join(','));
-        });
+      const rows = ['Type,Order #,Name,Buyer,Platform,Gross ($),Eld. %,In Batch,Eld. Net ($)'];
+      state.months.forEach(m => (state.trades[m.key] || []).forEach((t, i) => {
+        const c = calculateTradeRow(t, false);
+        rows.push([`"${m.label}"`, i + 1, `"${String(t.name).replace(/"/g, '""')}"`, '""', `"${t.platform}"`, Number(t.grossSell).toFixed(2), t.eldoradoFeePct, t.batchFirst ? 'Yes' : 'No', c.eldoradoNet.toFixed(2)].join(','));
+      }));
+      state.services.forEach((s, i) => {
+        const c = calculateServiceRow(s);
+        rows.push(['"Service"', i + 1, `"${String(s.name).replace(/"/g, '""')}"`, `"${String(s.buyer).replace(/"/g, '""')}"`, `"${s.platform}"`, Number(s.grossSell).toFixed(2), s.eldoradoFeePct, s.batchFirst ? 'Yes' : 'No', c.eldoradoNet.toFixed(2)].join(','));
       });
-
-      let srvFlatApplied = false;
-      state.services.forEach((s, idx) => {
-        const isNonLocal = s.platform !== 'Local (MYR)';
-        const applyFlat = isNonLocal && Boolean(s.batchFirst) && !srvFlatApplied;
-        if (applyFlat) srvFlatApplied = true;
-        const c = calculateService(s, applyFlat);
-        const safeName = `"${String(s.name || '').replace(/"/g, '""')}"`;
-        const safeBuyer = `"${String(s.buyer || '').replace(/"/g, '""')}"`;
-        rows.push([
-          '"Service Ledger"', idx + 1, safeName, safeBuyer, 'N/A', '0',
-          '0.00', '0.00', `"${s.platform}"`, Number(s.grossSell || 0).toFixed(2),
-          s.eldoradoFeePct, s.batchFirst ? 'Yes' : 'No',
-          c.eldoradoNet.toFixed(2), c.skrillFee.toFixed(2), c.skrillBal.toFixed(2),
-          c.skrillConvertedMyr.toFixed(2), c.bankFee.toFixed(2), c.finalCashCimb.toFixed(2),
-          c.pureProfitMyr.toFixed(2), c.pureProfitUsd.toFixed(2), c.marginPct.toFixed(2)
-        ].join(','));
-      });
-
       const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `ZEMIIISTORE_All_Ledgers_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = `ZEMIIISTORE_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Exported all ledgers & services to CSV.');
+      showToast('Exported CSV.');
     }
 
-    // =========================================================================
-    // 6. NAVIGATION & TAB RENDERERS
-    // =========================================================================
+    // Navigation
     function renderNavTabs() {
       const nav = document.getElementById('mainNav');
-      if (!nav) return;
-      const monthBtns = state.months.map((m) => `
-        <button type="button" data-tab="month:${m.key}" class="tab-btn ${activeTab === 'month:' + m.key ? 'tab-active' : ''} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-white transition">
-          ${escapeHtml(m.label)}
-        </button>
-      `).join('');
+      const tabCls = (isActive) => isActive
+        ? 'tab-pill-active px-3.5 py-1.5 rounded-lg text-xs font-medium border transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 border border-transparent transition';
 
       nav.innerHTML = `
-        <button type="button" data-tab="summary" class="tab-btn ${activeTab === 'summary' ? 'tab-active' : ''} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-white transition">
-          Summary Dashboard
-        </button>
-        ${monthBtns}
-        <button type="button" id="btnNewMonth" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-dashed border-teal-500/60 bg-teal-500/10 text-teal-300 hover:bg-teal-500/20 transition flex items-center gap-1.5">
-          <span>+</span> New Month Ledger
-        </button>
-        <button type="button" data-tab="service" class="tab-btn ${activeTab === 'service' ? 'tab-active' : ''} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:text-emerald-100 transition flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          Service Ledger
-        </button>
-        <button type="button" data-tab="simulator" class="tab-btn ${activeTab === 'simulator' ? 'tab-active' : ''} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-white transition">
-          What-If Simulator
-        </button>
-        <button type="button" data-tab="cimb" class="tab-btn ${activeTab === 'cimb' ? 'tab-active' : ''} px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900/80 text-slate-400 hover:text-white transition">
-          CIMB Bank &amp; Batch Cashout
-        </button>
+        <button type="button" data-tab="summary" class="tab-btn ${tabCls(activeTab === 'summary')}">Summary</button>
+        ${state.months.map(m => `<button type="button" data-tab="month:${m.key}" class="tab-btn ${tabCls(activeTab === 'month:' + m.key)}">${escapeHtml(m.label)}</button>`).join('')}
+        <button type="button" data-tab="service" class="tab-btn ${tabCls(activeTab === 'service')}">Services</button>
+        <button type="button" data-tab="simulator" class="tab-btn ${tabCls(activeTab === 'simulator')}">Simulator</button>
+        <button type="button" data-tab="cimb" class="tab-btn ${tabCls(activeTab === 'cimb')}">Cashout</button>
+        <button type="button" id="btnNewMonth" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 border border-dashed border-zinc-700 hover:border-zinc-500 transition">+ Month</button>
       `;
 
-      nav.querySelectorAll('.tab-btn').forEach((btn) => {
+      nav.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           activeTab = btn.getAttribute('data-tab');
           renderNavTabs();
@@ -1161,169 +846,83 @@
         });
       });
 
-      document.getElementById('btnNewMonth').addEventListener('click', openNewMonthModal);
-    }
-
-    function openNewMonthModal() {
-      const modal = document.getElementById('newMonthModal');
-      const input = document.getElementById('newMonthName');
-      const tpl = document.getElementById('newMonthTemplate');
-      input.value = '';
-      tpl.checked = false;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => input.focus(), 50);
-    }
-
-    function closeNewMonthModal() {
-      const modal = document.getElementById('newMonthModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function bindNewMonthModal() {
-      document.getElementById('newMonthClose').addEventListener('click', closeNewMonthModal);
-      document.getElementById('newMonthCancel').addEventListener('click', closeNewMonthModal);
-      document.getElementById('newMonthCreate').addEventListener('click', () => {
-        const rawName = document.getElementById('newMonthName').value.trim();
-        if (!rawName) {
-          showToast('Please enter a month or ledger name.');
-          return;
-        }
-        const slugBase = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'month';
-        let key = slugBase;
-        let n = 2;
-        while (state.months.some((m) => m.key === key)) {
-          key = `${slugBase}-${n++}`;
-        }
-        const useTpl = document.getElementById('newMonthTemplate').checked;
-        state.months.push({ key, label: rawName, isDefault: false });
-        state.trades[key] = useTpl ? [
-          { id: `${key}-1`, name: `${rawName} Sample Skin #1`, buyCur: 'IDR', buyPrice: 150000, platform: 'Eldorado (USD)', grossSell: 15.00, eldoradoFeePct: state.config.eldoradoFeePct, batchFirst: true }
-        ] : [];
-        activeTab = `month:${key}`;
-        saveState();
-        closeNewMonthModal();
-        renderNavTabs();
-        renderActiveTab();
-        showToast(`Created "${rawName}" ledger.`);
+      document.getElementById('btnNewMonth').addEventListener('click', () => {
+        const modal = document.getElementById('newMonthModal');
+        document.getElementById('newMonthName').value = '';
+        modal.classList.remove('hidden'); modal.classList.add('flex');
       });
     }
 
     function renderActiveTab() {
-      const container = document.getElementById('tabContent');
-      if (activeTab === 'summary') {
-        container.innerHTML = renderSummaryTab();
-      } else if (activeTab.startsWith('month:')) {
-        const monthKey = activeTab.replace('month:', '');
-        const meta = state.months.find((m) => m.key === monthKey);
-        if (!meta) {
-          activeTab = 'summary';
-          renderNavTabs();
-          container.innerHTML = renderSummaryTab();
-          return;
-        }
-        container.innerHTML = renderLedgerTab(monthKey, `${meta.label} Ledger`);
-        bindLedgerEvents(monthKey, meta.label);
-      } else if (activeTab === 'service') {
-        container.innerHTML = renderServiceTab();
-        bindServiceEvents();
-      } else if (activeTab === 'simulator') {
-        container.innerHTML = renderSimulatorTab();
-        bindSimulatorEvents();
-      } else if (activeTab === 'cimb') {
-        container.innerHTML = renderCimbTab();
+      const el = document.getElementById('tabContent');
+      if (activeTab === 'summary') el.innerHTML = renderSummaryTab();
+      else if (activeTab.startsWith('month:')) {
+        const k = activeTab.replace('month:', '');
+        const m = state.months.find(x => x.key === k);
+        if (!m) { activeTab = 'summary'; renderNavTabs(); el.innerHTML = renderSummaryTab(); return; }
+        el.innerHTML = renderLedgerTab(k, m.label);
+        bindLedgerEvents(k, m.label);
       }
+      else if (activeTab === 'service') { el.innerHTML = renderServiceTab(); bindServiceEvents(); }
+      else if (activeTab === 'simulator') { el.innerHTML = renderSimulatorTab(); bindSimulatorEvents(); }
+      else if (activeTab === 'cimb') { el.innerHTML = renderCimbTab(); }
     }
 
-    function profitColor(val) {
-      if (val > 0.005) return 'text-emerald-400';
-      if (val < -0.005) return 'text-rose-400';
-      return 'text-slate-300';
-    }
-
-    function kpiCard(label, value, sub = '', colorClass = 'text-white') {
+    function kpi(label, val, sub = '', color = 'text-white') {
       return `
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between shadow-lg shadow-black/20">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${label}</span>
-          <div class="mt-2 text-xl sm:text-2xl font-extrabold font-mono tracking-tight ${colorClass}">${value}</div>
-          ${sub ? `<span class="mt-1 text-[11px] text-slate-500">${sub}</span>` : ''}
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="text-xs font-medium text-zinc-500">${label}</div>
+          <div class="mt-2 text-2xl font-semibold font-mono tabular tracking-tight ${color}">${val}</div>
+          ${sub ? `<div class="mt-1 text-[11px] text-zinc-500 font-mono tabular">${sub}</div>` : ''}
         </div>
       `;
     }
 
-    // --- TAB 1: SUMMARY DASHBOARD ---
+    // --- SUMMARY ---
     function renderSummaryTab() {
-      const monthSums = state.months.map((m) => ({
-        label: m.label,
-        isService: false,
-        data: summarizeMonth(m.key),
-      }));
+      const monthSums = state.months.map(m => ({ label: m.label, data: summarizeMonth(m.key) }));
       const srvSum = summarizeServices();
-      const allCols = [...monthSums, { label: 'Service Ledger', isService: true, data: srvSum }];
-      const grand = combineMany(allCols.map((c) => c.data));
+      const cols = [...monthSums, { label: 'Services', data: srvSum }];
+      const grand = combineMany(cols.map(c => c.data));
 
       const rows = [
-        { label: 'Total Trades / Orders Logged', key: 'count', type: 'int' },
-        { label: 'Capital Invested (MYR)', key: 'capitalMyr', type: 'myr' },
-        { label: 'Gross Sales (USD)', key: 'grossSellUsd', type: 'usd' },
-        { label: 'Eldorado Net Balance (USD)', key: 'eldoradoNetUsd', type: 'usd' },
-        { label: 'Skrill Fees (USD)', key: 'skrillFeesUsd', type: 'usd' },
-        { label: 'CIMB Bank Fees (MYR)', key: 'bankFeesMyr', type: 'myr' },
-        { label: 'Final Cash in CIMB (MYR)', key: 'finalCashCimbMyr', type: 'myr', highlight: true, colorProfit: true },
-        { label: 'True Pure Profit (MYR)', key: 'trueProfitMyr', type: 'myr', colorProfit: true },
-        { label: 'ROI % (Flips) / Net Margin % (Services)', key: 'roiPct', type: 'pct', colorProfit: true },
+        { label: 'Orders / Trades', key: 'count', f: v => String(v) },
+        { label: 'Capital (MYR)', key: 'capitalMyr', f: fmtMyr },
+        { label: 'Gross Sales (USD)', key: 'grossSellUsd', f: fmtUsd },
+        { label: 'Eldorado Net (USD)', key: 'eldoradoNetUsd', f: fmtUsd },
+        { label: 'Skrill Fees (USD)', key: 'skrillFeesUsd', f: fmtUsd },
+        { label: 'Bank Fees (MYR)', key: 'bankFeesMyr', f: fmtMyr },
+        { label: 'CIMB Cash (MYR)', key: 'finalCashCimbMyr', f: fmtMyr, strong: true },
+        { label: 'Net Profit (MYR)', key: 'trueProfitMyr', f: fmtMyr, color: true, strong: true },
       ];
 
-      const fmtCell = (val, type) => {
-        if (type === 'int') return String(val);
-        if (type === 'myr') return fmtMyr(val);
-        if (type === 'usd') return fmtUsd(val);
-        if (type === 'pct') return fmtPct(val);
-        return val;
-      };
-
-      const totalTradesCount = monthSums.reduce((acc, m) => acc + m.data.count, 0);
-
       return `
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          ${kpiCard('Total Orders & Flips', String(grand.count), `Flips: ${totalTradesCount} &bull; Services: ${srvSum.count}`, 'text-white')}
-          ${kpiCard('Capital Invested (MYR)', fmtMyr(grand.capitalMyr), 'Flip cost basis only', 'text-sky-300')}
-          ${kpiCard('Final Cash in CIMB (MYR)', fmtMyr(grand.finalCashCimbMyr), 'Flips + Services pooled', profitColor(grand.finalCashCimbMyr))}
-          ${kpiCard('True Pure Profit (MYR)', fmtMyr(grand.trueProfitMyr), `Services: ${fmtMyr(srvSum.trueProfitMyr)}`, profitColor(grand.trueProfitMyr))}
-          ${kpiCard('Portfolio ROI %', fmtPct(grand.roiPct), 'Total profit / capital', profitColor(grand.roiPct))}
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${kpi('Total Orders', String(grand.count), `${grand.count - srvSum.count} flips • ${srvSum.count} services`)}
+          ${kpi('Gross Sales', fmtUsd(grand.grossSellUsd), `Capital: ${fmtMyr(grand.capitalMyr)}`)}
+          ${kpi('CIMB Payout', fmtMyr(grand.finalCashCimbMyr), `Fees: ${fmtUsd(grand.skrillFeesUsd)} + ${fmtMyr(grand.bankFeesMyr)}`, 'text-zinc-100')}
+          ${kpi('Net Profit', fmtMyr(grand.trueProfitMyr), `ROI: ${fmtPct(grand.roiPct)}`, profitColor(grand.trueProfitMyr))}
         </section>
 
-        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/25">
-          <div class="px-5 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-white">Performance Rollup — All Months &amp; Services</h2>
-              <p class="text-xs text-slate-400">Live pooled rollup across every Month Ledger and the Service Ledger into one Grand Total.</p>
-            </div>
-            <span class="text-[11px] font-mono text-teal-300 bg-teal-500/10 border border-teal-500/25 px-2.5 py-1 rounded-full self-start">
-              1 USD = RM ${fmtNum(state.config.usdToMyr, 4)} &bull; Skrill FX = ${fmtNum(state.config.skrillFxRate, 4)}
-            </span>
+        <section class="panel rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-zinc-800/80">
+            <h2 class="text-sm font-semibold text-white">Portfolio Summary</h2>
           </div>
           <div class="overflow-x-auto table-scroll">
-            <table class="w-full text-sm text-left border-collapse">
+            <table class="w-full text-xs text-left border-collapse">
               <thead>
-                <tr class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                  <th class="py-3.5 px-5 font-semibold min-w-[220px]">Metric</th>
-                  ${allCols.map((c) => `
-                    <th class="py-3.5 px-4 font-semibold text-right ${c.isService ? 'text-emerald-300 bg-emerald-500/5' : ''}">${escapeHtml(c.label)}</th>
-                  `).join('')}
-                  <th class="py-3.5 px-5 font-semibold text-right text-teal-300 bg-teal-500/5">Grand Total</th>
+                <tr class="text-[11px] text-zinc-500 border-b border-zinc-800/80">
+                  <th class="py-3 px-5 font-medium">Metric</th>
+                  ${cols.map(c => `<th class="py-3 px-4 font-medium text-right">${escapeHtml(c.label)}</th>`).join('')}
+                  <th class="py-3 px-5 font-medium text-right text-zinc-200">Total</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-800/70">
-                ${rows.map((r) => `
-                  <tr class="${r.highlight ? 'bg-slate-800/30 font-semibold' : 'hover:bg-slate-800/20'} transition">
-                    <td class="py-3.5 px-5 text-slate-200 font-medium">${r.label}</td>
-                    ${allCols.map((c) => {
-                      const val = c.data[r.key];
-                      return `<td class="py-3.5 px-4 text-right font-mono ${c.isService ? 'bg-emerald-500/5' : ''} ${r.colorProfit ? profitColor(val) + ' font-bold' : 'text-slate-300'}">${fmtCell(val, r.type)}</td>`;
-                    }).join('')}
-                    <td class="py-3.5 px-5 text-right font-mono bg-teal-500/5 ${r.colorProfit ? profitColor(grand[r.key]) + ' font-extrabold' : 'text-white font-bold'}">${fmtCell(grand[r.key], r.type)}</td>
+              <tbody class="divide-y divide-zinc-800/50">
+                ${rows.map(r => `
+                  <tr class="hover:bg-zinc-900/40 transition">
+                    <td class="py-3 px-5 text-zinc-300 ${r.strong ? 'font-medium text-zinc-100' : ''}">${r.label}</td>
+                    ${cols.map(c => `<td class="py-3 px-4 text-right font-mono tabular ${r.color ? profitColor(c.data[r.key]) : 'text-zinc-400'}">${r.f(c.data[r.key])}</td>`).join('')}
+                    <td class="py-3 px-5 text-right font-mono tabular font-semibold ${r.color ? profitColor(grand[r.key]) : 'text-white'}">${r.f(grand[r.key])}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -1333,156 +932,75 @@
       `;
     }
 
-    // --- TAB 2 & 3+: DYNAMIC MONTH LEDGERS ---
-    function renderLedgerTab(monthKey, title) {
+    // --- MONTH LEDGER ---
+    function renderLedgerTab(monthKey, label) {
       const list = state.trades[monthKey] || [];
       const tot = summarizeMonth(monthKey);
-      let flatApplied = false;
+      let flatUsed = false;
 
       return `
-        <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-          ${kpiCard('Capital Invested', fmtMyr(tot.capitalMyr), '', 'text-sky-300')}
-          ${kpiCard('Eldorado Net', fmtUsd(tot.eldoradoNetUsd), '', 'text-slate-200')}
-          ${kpiCard('Skrill Fees', fmtUsd(tot.skrillFeesUsd), tot.hasBatchFlag ? 'Includes 1× flat fee' : 'Pct fee only', 'text-amber-300')}
-          ${kpiCard('Bank Fees', fmtMyr(tot.bankFeesMyr), tot.hasBatchFlag ? `Pooled floor RM ${fmtNum(state.config.minBankFee, 2)}` : 'Pct fee only', 'text-amber-300')}
-          ${kpiCard('Cash in CIMB', fmtMyr(tot.finalCashCimbMyr), '', profitColor(tot.finalCashCimbMyr))}
-          ${kpiCard('True Profit', fmtMyr(tot.trueProfitMyr), '', profitColor(tot.trueProfitMyr))}
-          ${kpiCard('ROI %', fmtPct(tot.roiPct), '', profitColor(tot.roiPct))}
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${kpi('Capital', fmtMyr(tot.capitalMyr), `${tot.count} trades`)}
+          ${kpi('Gross Sales', fmtUsd(tot.grossSellUsd), `Net: ${fmtUsd(tot.eldoradoNetUsd)}`)}
+          ${kpi('CIMB Payout', fmtMyr(tot.finalCashCimbMyr), `Fees: ${fmtUsd(tot.skrillFeesUsd)} + ${fmtMyr(tot.bankFeesMyr)}`)}
+          ${kpi('Net Profit', fmtMyr(tot.trueProfitMyr), `ROI: ${fmtPct(tot.roiPct)}`, profitColor(tot.trueProfitMyr))}
         </section>
 
-        <div class="rounded-xl border border-teal-500/30 bg-teal-500/10 px-4 py-3 text-xs text-teal-100/90 flex items-start gap-2.5">
-          <svg class="w-4 h-4 text-teal-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div>
-            <strong class="text-teal-300">Fixed Pooled Batch Cashout:</strong> You can check <strong>In Batch?</strong> on as many rows as you want—the <span class="font-mono">$${fmtNum(state.config.skrillFlatFee, 2)}</span> Skrill flat fee and <span class="font-mono">RM ${fmtNum(state.config.minBankFee, 2)}</span> min CIMB fee floor are applied <strong>once total</strong> across the pooled batch (no double-charging, no fake clamping to RM 0.00).
-          </div>
-        </div>
-
-        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/25">
-          <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-bold text-white">${escapeHtml(title)} <span class="text-xs font-mono text-slate-400 ml-1">(${tot.count} Trades)</span></h2>
-              <p class="text-[11px] text-slate-400">Edit any blue cell inline. Auto-saves to localStorage and Supabase Cloud.</p>
-            </div>
+        <section class="panel rounded-xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-sm font-semibold text-white">${escapeHtml(label)}</h2>
             <div class="flex items-center gap-2">
-              <button id="btnAddTrade" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-lg shadow-teal-500/20 transition flex items-center gap-1.5 active:scale-95">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
-                Add Trade Row
-              </button>
-              <button id="btnDeleteMonth" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition active:scale-95">
-                Delete Month
-              </button>
+              <button id="btnAddTrade" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition">+ Add Trade</button>
+              <button id="btnDeleteMonth" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:text-rose-400 transition">Delete</button>
             </div>
           </div>
-
           <div class="overflow-x-auto table-scroll">
-            <table class="w-full text-[11px] whitespace-nowrap border-collapse">
+            <table class="w-full text-xs whitespace-nowrap border-collapse">
               <thead>
-                <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                  <th class="py-3 px-2.5 text-center">#</th>
-                  <th class="py-3 px-2.5 text-left min-w-[160px]">Item / Skin Name</th>
-                  <th class="py-3 px-2 text-center">Buy Cur</th>
-                  <th class="py-3 px-2 text-right min-w-[95px]">Buy Price (Nat)</th>
-                  <th class="py-3 px-2 text-right">Buy ($)</th>
-                  <th class="py-3 px-2 text-right">Buy (MYR)</th>
-                  <th class="py-3 px-2 text-center">Sell Platform</th>
-                  <th class="py-3 px-2 text-right min-w-[85px]">Gross Sell ($)</th>
-                  <th class="py-3 px-2 text-right min-w-[65px]">Eld. %</th>
-                  <th class="py-3 px-2 text-center">In Batch?</th>
-                  <th class="py-3 px-2 text-right">Eld. Net ($)</th>
-                  <th class="py-3 px-2 text-right">Skrill Fee ($)</th>
-                  <th class="py-3 px-2 text-right">Skrill Bal ($)</th>
-                  <th class="py-3 px-2 text-right">Skrill Conv (MYR)</th>
-                  <th class="py-3 px-2 text-right">Bank Fee (RM)</th>
-                  <th class="py-3 px-2 text-right text-teal-300">CIMB Cash (RM)</th>
-                  <th class="py-3 px-2 text-right">Profit (MYR)</th>
-                  <th class="py-3 px-2 text-right">Profit ($)</th>
-                  <th class="py-3 px-2 text-right">ROI %</th>
-                  <th class="py-3 px-2 text-center">Del</th>
+                <tr class="text-[11px] text-zinc-500 border-b border-zinc-800/80">
+                  <th class="py-2.5 px-3 text-left min-w-[180px] font-medium">Item</th>
+                  <th class="py-2.5 px-2 text-center font-medium">Cur</th>
+                  <th class="py-2.5 px-2 text-right font-medium">Buy</th>
+                  <th class="py-2.5 px-2 text-center font-medium">Platform</th>
+                  <th class="py-2.5 px-2 text-right font-medium">Sell ($)</th>
+                  <th class="py-2.5 px-2 text-right font-medium">Eld %</th>
+                  <th class="py-2.5 px-2 text-center font-medium">Batch</th>
+                  <th class="py-2.5 px-3 text-right font-medium">CIMB (RM)</th>
+                  <th class="py-2.5 px-3 text-right font-medium">Profit (RM)</th>
+                  <th class="py-2.5 px-3 text-right font-medium">ROI</th>
+                  <th class="py-2.5 px-2"></th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-800/70">
-                ${list.length === 0 ? `
-                  <tr><td colspan="20" class="py-8 text-center text-slate-400 text-xs">No trades logged yet. Click <strong>Add Trade Row</strong> to start tracking.</td></tr>
-                ` : list.map((t, idx) => {
-                  const isNonLocal = t.platform !== 'Local (MYR)';
-                  const applyFlat = isNonLocal && Boolean(t.batchFirst) && !flatApplied;
-                  if (applyFlat) flatApplied = true;
-                  const c = calculateTrade(t, applyFlat);
+              <tbody class="divide-y divide-zinc-800/50">
+                ${list.length === 0 ? `<tr><td colspan="11" class="py-10 text-center text-zinc-500">No trades yet.</td></tr>` : list.map(t => {
+                  const isHead = t.platform !== 'Local (MYR)' && Boolean(t.batchFirst) && !flatUsed;
+                  if (isHead) flatUsed = true;
+                  const c = calculateTradeRow(t, false);
                   return `
-                    <tr class="hover:bg-slate-800/30 transition" data-id="${t.id}">
-                      <td class="py-2 px-2.5 text-center font-mono text-slate-400">${idx + 1}</td>
-                      <td class="py-2 px-2.5">
-                        <input type="text" data-field="name" value="${escapeHtml(t.name)}" class="input-cell w-full rounded px-2 py-1 text-[11px]" placeholder="Item name..." />
-                      </td>
-                      <td class="py-2 px-2">
-                        <select data-field="buyCur" class="input-cell rounded px-1.5 py-1 text-[11px] bg-slate-900">
-                          <option value="IDR" ${t.buyCur === 'IDR' ? 'selected' : ''}>IDR</option>
-                          <option value="MYR" ${t.buyCur === 'MYR' ? 'selected' : ''}>MYR</option>
-                          <option value="USD" ${t.buyCur === 'USD' ? 'selected' : ''}>USD</option>
-                        </select>
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="number" step="any" data-field="buyPrice" value="${t.buyPrice}" class="input-cell w-24 text-right rounded px-2 py-1 font-mono text-[11px]" />
-                      </td>
-                      <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtUsd(c.buyUsd)}</td>
-                      <td class="py-2 px-2 text-right font-mono text-sky-300">${fmtMyr(c.buyMyr)}</td>
-                      <td class="py-2 px-2">
-                        <select data-field="platform" class="input-cell rounded px-1.5 py-1 text-[11px] bg-slate-900">
-                          <option value="Eldorado (USD)" ${t.platform === 'Eldorado (USD)' ? 'selected' : ''}>Eldorado (USD)</option>
-                          <option value="Direct (USD)" ${t.platform === 'Direct (USD)' ? 'selected' : ''}>Direct (USD)</option>
-                          <option value="Local (MYR)" ${t.platform === 'Local (MYR)' ? 'selected' : ''}>Local (MYR)</option>
-                        </select>
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="number" step="0.01" data-field="grossSell" value="${t.grossSell}" class="input-cell w-20 text-right rounded px-2 py-1 font-mono text-[11px]" />
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="number" step="0.1" data-field="eldoradoFeePct" value="${t.eldoradoFeePct}" class="input-cell w-14 text-right rounded px-1.5 py-1 font-mono text-[11px]" />
-                      </td>
-                      <td class="py-2 px-2 text-center">
-                        <input type="checkbox" data-field="batchFirst" ${t.batchFirst ? 'checked' : ''} class="w-4 h-4 accent-teal-500 rounded cursor-pointer" title="Check all orders included in this payout batch" />
-                      </td>
-                      <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtUsd(c.eldoradoNet)}</td>
-                      <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtUsd(c.skrillFee)}</td>
-                      <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtUsd(c.skrillBal)}</td>
-                      <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtMyr(c.skrillConvertedMyr)}</td>
-                      <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtMyr(c.bankFee)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-semibold ${profitColor(c.finalCashCimb)}">${fmtMyr(c.finalCashCimb)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-bold ${profitColor(c.trueProfitMyr)}">${fmtMyr(c.trueProfitMyr)}</td>
-                      <td class="py-2 px-2 text-right font-mono ${profitColor(c.trueProfitUsd)}">${fmtUsd(c.trueProfitUsd)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-bold ${profitColor(c.roiPct)}">${fmtPct(c.roiPct)}</td>
-                      <td class="py-2 px-2 text-center">
-                        <button type="button" data-action="delete" class="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete trade">
-                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                          </svg>
-                        </button>
-                      </td>
+                    <tr class="hover:bg-zinc-900/40 transition" data-id="${t.id}">
+                      <td class="py-2 px-3"><input type="text" data-field="name" value="${escapeHtml(t.name)}" class="cell-input w-full px-2 py-1 text-xs" /></td>
+                      <td class="py-2 px-2"><select data-field="buyCur" class="cell-input px-1 py-1 text-xs bg-zinc-950"><option value="IDR" ${t.buyCur==='IDR'?'selected':''}>IDR</option><option value="MYR" ${t.buyCur==='MYR'?'selected':''}>MYR</option><option value="USD" ${t.buyCur==='USD'?'selected':''}>USD</option></select></td>
+                      <td class="py-2 px-2"><input type="number" step="any" data-field="buyPrice" value="${t.buyPrice}" class="cell-input w-24 text-right px-2 py-1 font-mono tabular text-xs" /></td>
+                      <td class="py-2 px-2"><select data-field="platform" class="cell-input px-1.5 py-1 text-xs bg-zinc-950"><option value="Eldorado (USD)" ${t.platform==='Eldorado (USD)'?'selected':''}>Eldorado</option><option value="Direct (USD)" ${t.platform==='Direct (USD)'?'selected':''}>Direct</option><option value="Local (MYR)" ${t.platform==='Local (MYR)'?'selected':''}>Local</option></select></td>
+                      <td class="py-2 px-2"><input type="number" step="0.01" data-field="grossSell" value="${t.grossSell}" class="cell-input w-20 text-right px-2 py-1 font-mono tabular text-xs" /></td>
+                      <td class="py-2 px-2"><input type="number" step="0.1" data-field="eldoradoFeePct" value="${t.eldoradoFeePct}" class="cell-input w-14 text-right px-1.5 py-1 font-mono tabular text-xs" /></td>
+                      <td class="py-2 px-2 text-center"><input type="checkbox" data-field="batchFirst" ${t.batchFirst?'checked':''} class="w-3.5 h-3.5 accent-teal-500 cursor-pointer" /></td>
+                      <td class="py-2 px-3 text-right font-mono tabular text-zinc-300">${fmtMyr(c.finalCashCimb)}</td>
+                      <td class="py-2 px-3 text-right font-mono tabular font-medium ${profitColor(c.trueProfitMyr)}">${fmtMyr(c.trueProfitMyr)}</td>
+                      <td class="py-2 px-3 text-right font-mono tabular ${profitColor(c.roiPct)}">${fmtPct(c.roiPct)}</td>
+                      <td class="py-2 px-2 text-center"><button type="button" data-action="delete" class="text-zinc-600 hover:text-rose-400 p-1">&times;</button></td>
                     </tr>
                   `;
                 }).join('')}
               </tbody>
               <tfoot>
-                <tr class="bg-slate-900/95 border-t-2 border-teal-500/40 font-mono font-bold text-slate-100">
-                  <td colspan="4" class="py-3 px-2.5 text-left font-sans text-teal-300 uppercase tracking-wider">Portfolio Totals (Pooled)</td>
-                  <td class="py-3 px-2 text-right">${fmtUsd(state.config.usdToMyr > 0 ? tot.capitalMyr / state.config.usdToMyr : 0)}</td>
-                  <td class="py-3 px-2 text-right text-sky-300">${fmtMyr(tot.capitalMyr)}</td>
-                  <td class="py-3 px-2 text-center font-sans text-[10px] text-slate-400">${tot.count} Trades</td>
-                  <td class="py-3 px-2 text-right">${fmtUsd(tot.grossSellUsd)}</td>
+                <tr class="border-t border-zinc-800 bg-zinc-950/60 font-mono tabular text-xs font-semibold">
+                  <td colspan="4" class="py-3 px-3 font-sans text-zinc-400 font-medium">Pooled Totals (${tot.count})</td>
+                  <td class="py-3 px-2 text-right text-zinc-200">${fmtUsd(tot.grossSellUsd)}</td>
                   <td colspan="2"></td>
-                  <td class="py-3 px-2 text-right">${fmtUsd(tot.eldoradoNetUsd)}</td>
-                  <td class="py-3 px-2 text-right text-amber-300">${fmtUsd(tot.skrillFeesUsd)}</td>
-                  <td class="py-3 px-2 text-right">${fmtUsd(tot.skrillBalUsd)}</td>
-                  <td class="py-3 px-2 text-right">${fmtMyr(tot.skrillConvertedMyr)}</td>
-                  <td class="py-3 px-2 text-right text-amber-300">${fmtMyr(tot.bankFeesMyr)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.finalCashCimbMyr)}">${fmtMyr(tot.finalCashCimbMyr)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitMyr)}">${fmtMyr(tot.trueProfitMyr)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitUsd)}">${fmtUsd(tot.trueProfitUsd)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.roiPct)}">${fmtPct(tot.roiPct)}</td>
+                  <td class="py-3 px-3 text-right text-white">${fmtMyr(tot.finalCashCimbMyr)}</td>
+                  <td class="py-3 px-3 text-right ${profitColor(tot.trueProfitMyr)}">${fmtMyr(tot.trueProfitMyr)}</td>
+                  <td class="py-3 px-3 text-right ${profitColor(tot.roiPct)}">${fmtPct(tot.roiPct)}</td>
                   <td></td>
                 </tr>
               </tfoot>
@@ -1494,201 +1012,92 @@
 
     function bindLedgerEvents(monthKey, label) {
       document.getElementById('btnAddTrade').addEventListener('click', () => {
-        const list = state.trades[monthKey];
-        list.push({
-          id: `${monthKey}-${Date.now()}`,
-          name: `New Item #${list.length + 1}`,
-          buyCur: 'IDR',
-          buyPrice: 100000,
-          platform: 'Eldorado (USD)',
-          grossSell: 12.00,
-          eldoradoFeePct: state.config.eldoradoFeePct,
-          batchFirst: true,
-        });
-        saveState();
-        renderActiveTab();
+        state.trades[monthKey].push({ id: `${monthKey}-${Date.now()}`, name: 'New Item', buyCur: 'IDR', buyPrice: 100000, platform: 'Eldorado (USD)', grossSell: 12.00, eldoradoFeePct: state.config.eldoradoFeePct, batchFirst: true });
+        saveState(); renderActiveTab();
       });
-
       document.getElementById('btnDeleteMonth').addEventListener('click', () => {
-        if (state.months.length <= 1) {
-          showToast('You must keep at least one month ledger.');
-          return;
-        }
-        openConfirm(
-          `Delete "${label}" Ledger?`,
-          `This will permanently remove the "${label}" tab and all ${(state.trades[monthKey] || []).length} trade(s) inside it.`,
-          () => {
-            state.months = state.months.filter((m) => m.key !== monthKey);
-            delete state.trades[monthKey];
-            activeTab = 'summary';
-            saveState();
-            renderNavTabs();
-            renderActiveTab();
-            showToast(`Deleted "${label}" ledger.`);
-          }
-        );
+        if (state.months.length <= 1) return showToast('Keep at least one month.');
+        openConfirm(`Delete ${label}?`, 'Removes this ledger and its trades.', () => {
+          state.months = state.months.filter(m => m.key !== monthKey);
+          delete state.trades[monthKey];
+          activeTab = 'summary'; saveState(); renderNavTabs(); renderActiveTab();
+        });
       });
-
       const tbody = document.querySelector('#tabContent tbody');
-      if (!tbody) return;
-
       tbody.addEventListener('change', (e) => {
-        const tr = e.target.closest('tr[data-id]');
-        if (!tr) return;
-        const id = tr.getAttribute('data-id');
-        const field = e.target.getAttribute('data-field');
-        const trade = state.trades[monthKey].find((t) => t.id === id);
-        if (!trade || !field) return;
-
-        if (field === 'batchFirst') {
-          trade[field] = e.target.checked;
-        } else if (field === 'buyPrice' || field === 'grossSell' || field === 'eldoradoFeePct') {
-          trade[field] = parseFloat(e.target.value) || 0;
-        } else {
-          trade[field] = e.target.value;
-        }
-        saveState();
-        renderActiveTab();
+        const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+        const t = state.trades[monthKey].find(x => x.id === tr.dataset.id);
+        const f = e.target.dataset.field; if (!t || !f) return;
+        t[f] = f === 'batchFirst' ? e.target.checked : (['buyPrice','grossSell','eldoradoFeePct'].includes(f) ? parseFloat(e.target.value) || 0 : e.target.value);
+        saveState(); renderActiveTab();
       });
-
       tbody.addEventListener('click', (e) => {
-        const delBtn = e.target.closest('button[data-action="delete"]');
-        if (!delBtn) return;
-        const tr = delBtn.closest('tr[data-id]');
-        const id = tr.getAttribute('data-id');
-        state.trades[monthKey] = state.trades[monthKey].filter((t) => t.id !== id);
-        saveState();
-        renderActiveTab();
-        showToast('Trade row deleted.');
+        const btn = e.target.closest('button[data-action="delete"]'); if (!btn) return;
+        state.trades[monthKey] = state.trades[monthKey].filter(x => x.id !== btn.closest('tr').dataset.id);
+        saveState(); renderActiveTab();
       });
     }
 
-    // --- TAB 4: SERVICE LEDGER (SELLING ONLY — ZERO BUYING COST, POOLED BATCH MATH) ---
+    // --- SERVICE LEDGER (Minimal & Clean) ---
     function renderServiceTab() {
       const list = state.services || [];
       const tot = summarizeServices();
-      const totalFeesMyr = (tot.skrillFeesUsd * state.config.usdToMyr) + tot.bankFeesMyr;
-      let flatApplied = false;
 
       return `
-        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          ${kpiCard('Total Orders', String(tot.count), 'Selling only', 'text-white')}
-          ${kpiCard('Gross Sales (USD)', fmtUsd(tot.grossSellUsd), '', 'text-sky-300')}
-          ${kpiCard('Eldorado Net (USD)', fmtUsd(tot.eldoradoNetUsd), '', 'text-slate-200')}
-          ${kpiCard('Skrill + Bank Fees', fmtMyr(totalFeesMyr), `${fmtUsd(tot.skrillFeesUsd)} + ${fmtMyr(tot.bankFeesMyr)}`, 'text-amber-300')}
-          ${kpiCard('Final Cash in CIMB', fmtMyr(tot.finalCashCimbMyr), tot.finalCashCimbMyr < 0 ? 'Below payout min' : 'Pooled net deposit', profitColor(tot.finalCashCimbMyr))}
-          ${kpiCard('Pure Profit (MYR)', fmtMyr(tot.trueProfitMyr), `Net Margin: ${fmtPct(tot.roiPct)}`, profitColor(tot.trueProfitMyr))}
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${kpi('Orders', String(tot.count), 'Selling only (zero cost)')}
+          ${kpi('Gross Sales', fmtUsd(tot.grossSellUsd), `Eldorado Net: ${fmtUsd(tot.eldoradoNetUsd)}`)}
+          ${kpi('Pooled Fees', `${fmtUsd(tot.skrillFeesUsd)} + ${fmtMyr(tot.bankFeesMyr)}`, `Flat fee deducted once`)}
+          ${kpi('Net CIMB Payout', fmtMyr(tot.finalCashCimbMyr), tot.finalCashCimbMyr < 0 ? 'Below payout min' : `Margin: ${fmtPct(tot.roiPct)}`, profitColor(tot.finalCashCimbMyr))}
         </section>
 
-        <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-100/90 flex items-start gap-2.5">
-          <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div>
-            <strong class="text-emerald-300">Pooled Batch Math Active:</strong> Check <strong>In Batch?</strong> on every order you plan to withdraw together. The <span class="font-mono">$${fmtNum(state.config.skrillFlatFee, 2)}</span> Skrill flat fee and <span class="font-mono">RM ${fmtNum(state.config.minBankFee, 2)}</span> minimum CIMB fee are deducted <strong>only once</strong> from your pooled total—and rows no longer hide negative shortfalls behind <span class="font-mono">RM 0.00</span>.
-          </div>
-        </div>
-
-        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/25">
-          <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <section class="panel rounded-xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-white">Service Ledger <span class="text-xs font-mono text-emerald-400 ml-1">(${tot.count} Orders)</span></h2>
-              <p class="text-[11px] text-slate-400">Edit inline. Changes auto-save to localStorage and Supabase Cloud.</p>
+              <h2 class="text-sm font-semibold text-white">Service Ledger</h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Individual rows show % fees only. The $1.00 Skrill flat fee and RM 16.41 bank floor are deducted once in the pooled total below.</p>
             </div>
-            <button id="btnAddService" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 active:scale-95">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              Add Service Order
-            </button>
+            <button id="btnAddService" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 transition">+ Add Order</button>
           </div>
-
           <div class="overflow-x-auto table-scroll">
-            <table class="w-full text-[11px] whitespace-nowrap border-collapse">
+            <table class="w-full text-xs whitespace-nowrap border-collapse">
               <thead>
-                <tr class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                  <th class="py-3 px-2.5 text-center">#</th>
-                  <th class="py-3 px-2.5 text-left min-w-[220px]">Service Name / Description</th>
-                  <th class="py-3 px-2.5 text-left min-w-[120px]">Buyer</th>
-                  <th class="py-3 px-2 text-center">Sell Platform</th>
-                  <th class="py-3 px-2 text-right min-w-[85px]">Gross Sell ($)</th>
-                  <th class="py-3 px-2 text-right min-w-[65px]">Eld. %</th>
-                  <th class="py-3 px-2 text-right">Eld. Net ($)</th>
-                  <th class="py-3 px-2 text-center">In Batch?</th>
-                  <th class="py-3 px-2 text-right">Skrill Fee ($)</th>
-                  <th class="py-3 px-2 text-right">Bank Fee (RM)</th>
-                  <th class="py-3 px-2 text-right text-teal-300">Final Cash in CIMB (RM)</th>
-                  <th class="py-3 px-2 text-right text-emerald-300">Pure Profit (MYR)</th>
-                  <th class="py-3 px-2 text-right">Pure Profit ($)</th>
-                  <th class="py-3 px-2 text-right">Net Margin %</th>
-                  <th class="py-3 px-2 text-center">Del</th>
+                <tr class="text-[11px] text-zinc-500 border-b border-zinc-800/80">
+                  <th class="py-2.5 px-3 text-center w-8 font-medium">#</th>
+                  <th class="py-2.5 px-3 text-left min-w-[240px] font-medium">Service</th>
+                  <th class="py-2.5 px-3 text-left min-w-[120px] font-medium">Buyer</th>
+                  <th class="py-2.5 px-2 text-center font-medium">Platform</th>
+                  <th class="py-2.5 px-2 text-right font-medium">Gross ($)</th>
+                  <th class="py-2.5 px-2 text-right font-medium">Eld %</th>
+                  <th class="py-2.5 px-2 text-center font-medium">In Batch</th>
+                  <th class="py-2.5 px-3 text-right font-medium">Est. Net (RM)</th>
+                  <th class="py-2.5 px-2 w-8"></th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-800/70">
-                ${list.length === 0 ? `
-                  <tr><td colspan="15" class="py-8 text-center text-slate-400 text-xs">No service orders logged yet. Click <strong>Add Service Order</strong> to add one.</td></tr>
-                ` : list.map((s, idx) => {
-                  const isNonLocal = s.platform !== 'Local (MYR)';
-                  const applyFlat = isNonLocal && Boolean(s.batchFirst) && !flatApplied;
-                  if (applyFlat) flatApplied = true;
-                  const c = calculateService(s, applyFlat);
+              <tbody class="divide-y divide-zinc-800/50">
+                ${list.length === 0 ? `<tr><td colspan="9" class="py-10 text-center text-zinc-500">No service orders yet.</td></tr>` : list.map((s, idx) => {
+                  const c = calculateServiceRow(s);
                   return `
-                    <tr class="hover:bg-slate-800/30 transition" data-id="${s.id}">
-                      <td class="py-2 px-2.5 text-center font-mono text-slate-400">${idx + 1}</td>
-                      <td class="py-2 px-2.5">
-                        <input type="text" data-field="name" value="${escapeHtml(s.name)}" class="input-cell w-full rounded px-2 py-1 text-[11px]" placeholder="Service description..." />
-                      </td>
-                      <td class="py-2 px-2.5">
-                        <input type="text" data-field="buyer" value="${escapeHtml(s.buyer)}" class="input-cell w-full rounded px-2 py-1 text-[11px]" placeholder="Buyer username..." />
-                      </td>
-                      <td class="py-2 px-2">
-                        <select data-field="platform" class="input-cell rounded px-1.5 py-1 text-[11px] bg-slate-900">
-                          <option value="Eldorado (USD)" ${s.platform === 'Eldorado (USD)' ? 'selected' : ''}>Eldorado (USD)</option>
-                          <option value="Direct (USD)" ${s.platform === 'Direct (USD)' ? 'selected' : ''}>Direct (USD)</option>
-                          <option value="Local (MYR)" ${s.platform === 'Local (MYR)' ? 'selected' : ''}>Local (MYR)</option>
-                        </select>
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="number" step="0.01" data-field="grossSell" value="${s.grossSell}" class="input-cell w-20 text-right rounded px-2 py-1 font-mono text-[11px]" />
-                      </td>
-                      <td class="py-2 px-2">
-                        <input type="number" step="0.1" data-field="eldoradoFeePct" value="${s.eldoradoFeePct}" class="input-cell w-14 text-right rounded px-1.5 py-1 font-mono text-[11px]" />
-                      </td>
-                      <td class="py-2 px-2 text-right font-mono text-slate-300">${fmtUsd(c.eldoradoNet)}</td>
-                      <td class="py-2 px-2 text-center">
-                        <input type="checkbox" data-field="batchFirst" ${s.batchFirst ? 'checked' : ''} class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" title="Check all orders included in this payout batch" />
-                      </td>
-                      <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtUsd(c.skrillFee)}</td>
-                      <td class="py-2 px-2 text-right font-mono text-amber-300/90">${fmtMyr(c.bankFee)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-semibold ${profitColor(c.finalCashCimb)}">${fmtMyr(c.finalCashCimb)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-bold ${profitColor(c.pureProfitMyr)}">${fmtMyr(c.pureProfitMyr)}</td>
-                      <td class="py-2 px-2 text-right font-mono ${profitColor(c.pureProfitUsd)}">${fmtUsd(c.pureProfitUsd)}</td>
-                      <td class="py-2 px-2 text-right font-mono font-semibold ${profitColor(c.marginPct)}">${fmtPct(c.marginPct)}</td>
-                      <td class="py-2 px-2 text-center">
-                        <button type="button" data-action="delete" class="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Delete order">
-                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                          </svg>
-                        </button>
-                      </td>
+                    <tr class="hover:bg-zinc-900/40 transition" data-id="${s.id}">
+                      <td class="py-2 px-3 text-center font-mono text-zinc-500">${idx + 1}</td>
+                      <td class="py-2 px-2"><input type="text" data-field="name" value="${escapeHtml(s.name)}" class="cell-input w-full px-2 py-1 text-xs" /></td>
+                      <td class="py-2 px-2"><input type="text" data-field="buyer" value="${escapeHtml(s.buyer)}" class="cell-input w-full px-2 py-1 text-xs text-zinc-400" /></td>
+                      <td class="py-2 px-2"><select data-field="platform" class="cell-input px-1.5 py-1 text-xs bg-zinc-950"><option value="Eldorado (USD)" ${s.platform==='Eldorado (USD)'?'selected':''}>Eldorado</option><option value="Direct (USD)" ${s.platform==='Direct (USD)'?'selected':''}>Direct</option><option value="Local (MYR)" ${s.platform==='Local (MYR)'?'selected':''}>Local</option></select></td>
+                      <td class="py-2 px-2"><input type="number" step="0.01" data-field="grossSell" value="${s.grossSell}" class="cell-input w-20 text-right px-2 py-1 font-mono tabular text-xs" /></td>
+                      <td class="py-2 px-2"><input type="number" step="0.1" data-field="eldoradoFeePct" value="${s.eldoradoFeePct}" class="cell-input w-14 text-right px-1.5 py-1 font-mono tabular text-xs" /></td>
+                      <td class="py-2 px-2 text-center"><input type="checkbox" data-field="batchFirst" ${s.batchFirst?'checked':''} class="w-3.5 h-3.5 accent-teal-500 cursor-pointer" /></td>
+                      <td class="py-2 px-3 text-right font-mono tabular text-zinc-300">${fmtMyr(c.finalCashCimb)}</td>
+                      <td class="py-2 px-2 text-center"><button type="button" data-action="delete" class="text-zinc-600 hover:text-rose-400 p-1">&times;</button></td>
                     </tr>
                   `;
                 }).join('')}
               </tbody>
               <tfoot>
-                <tr class="bg-slate-900/95 border-t-2 border-emerald-500/40 font-mono font-bold text-slate-100">
-                  <td colspan="3" class="py-3 px-2.5 text-left font-sans text-emerald-300 uppercase tracking-wider">Service Totals (Pooled)</td>
-                  <td class="py-3 px-2 text-center font-sans text-[10px] text-slate-400">${tot.count} Orders</td>
-                  <td class="py-3 px-2 text-right">${fmtUsd(tot.grossSellUsd)}</td>
-                  <td></td>
-                  <td class="py-3 px-2 text-right">${fmtUsd(tot.eldoradoNetUsd)}</td>
-                  <td></td>
-                  <td class="py-3 px-2 text-right text-amber-300">${fmtUsd(tot.skrillFeesUsd)}</td>
-                  <td class="py-3 px-2 text-right text-amber-300">${fmtMyr(tot.bankFeesMyr)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.finalCashCimbMyr)}">${fmtMyr(tot.finalCashCimbMyr)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitMyr)}">${fmtMyr(tot.trueProfitMyr)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.trueProfitUsd)}">${fmtUsd(tot.trueProfitUsd)}</td>
-                  <td class="py-3 px-2 text-right ${profitColor(tot.roiPct)}">${fmtPct(tot.roiPct)}</td>
+                <tr class="border-t border-zinc-800 bg-zinc-950/60 font-mono tabular text-xs font-semibold">
+                  <td colspan="4" class="py-3 px-3 font-sans text-zinc-400 font-medium">Pooled Payout (${tot.count} orders)</td>
+                  <td class="py-3 px-2 text-right text-zinc-200">${fmtUsd(tot.grossSellUsd)}</td>
+                  <td colspan="2" class="py-3 px-2 text-center font-sans text-[11px] font-normal text-zinc-500">-${fmtUsd(tot.skrillFeesUsd)} / -${fmtMyr(tot.bankFeesMyr)}</td>
+                  <td class="py-3 px-3 text-right ${profitColor(tot.finalCashCimbMyr)}">${fmtMyr(tot.finalCashCimbMyr)}</td>
                   <td></td>
                 </tr>
               </tfoot>
@@ -1700,204 +1109,69 @@
 
     function bindServiceEvents() {
       document.getElementById('btnAddService').addEventListener('click', () => {
-        state.services.push({
-          id: `srv-${Date.now()}`,
-          name: `New Service Order #${state.services.length + 1}`,
-          buyer: '',
-          platform: 'Eldorado (USD)',
-          grossSell: 10.00,
-          eldoradoFeePct: state.config.eldoradoFeePct,
-          batchFirst: true,
-        });
-        saveState();
-        renderActiveTab();
+        state.services.push({ id: `srv-${Date.now()}`, name: 'New Service Order', buyer: '', platform: 'Eldorado (USD)', grossSell: 5.00, eldoradoFeePct: state.config.eldoradoFeePct, batchFirst: true });
+        saveState(); renderActiveTab();
       });
-
       const tbody = document.querySelector('#tabContent tbody');
-      if (!tbody) return;
-
       tbody.addEventListener('change', (e) => {
-        const tr = e.target.closest('tr[data-id]');
-        if (!tr) return;
-        const id = tr.getAttribute('data-id');
-        const field = e.target.getAttribute('data-field');
-        const srv = state.services.find((x) => x.id === id);
-        if (!srv || !field) return;
-
-        if (field === 'batchFirst') srv[field] = e.target.checked;
-        else if (field === 'grossSell' || field === 'eldoradoFeePct') srv[field] = parseFloat(e.target.value) || 0;
-        else srv[field] = e.target.value;
-        saveState();
-        renderActiveTab();
+        const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+        const s = state.services.find(x => x.id === tr.dataset.id);
+        const f = e.target.dataset.field; if (!s || !f) return;
+        s[f] = f === 'batchFirst' ? e.target.checked : (['grossSell','eldoradoFeePct'].includes(f) ? parseFloat(e.target.value) || 0 : e.target.value);
+        saveState(); renderActiveTab();
       });
-
       tbody.addEventListener('click', (e) => {
-        const delBtn = e.target.closest('button[data-action="delete"]');
-        if (!delBtn) return;
-        const tr = delBtn.closest('tr[data-id]');
-        const id = tr.getAttribute('data-id');
-        state.services = state.services.filter((x) => x.id !== id);
-        saveState();
-        renderActiveTab();
-        showToast('Service order deleted.');
+        const btn = e.target.closest('button[data-action="delete"]'); if (!btn) return;
+        state.services = state.services.filter(x => x.id !== btn.closest('tr').dataset.id);
+        saveState(); renderActiveTab();
       });
     }
 
-    // --- TAB 5: WHAT-IF SIMULATOR ---
+    // --- SIMULATOR ---
     function renderSimulatorTab() {
-      const s = state.simulator;
-      const cfg = state.config;
-      const myrToIdr = getMyrToIdr();
-
+      const s = state.simulator, cfg = state.config, myrToIdr = getMyrToIdr();
       const buyMyr = myrToIdr > 0 ? s.buyPriceIdr / myrToIdr : 0;
-      const buyUsd = cfg.usdToIdr > 0 ? s.buyPriceIdr / cfg.usdToIdr : 0;
-
-      const eldoPct = s.eldoradoFeePct / 100;
-      const eldoFeeUsd = s.targetSellUsd * eldoPct;
-      const eldoNetUsd = s.targetSellUsd - eldoFeeUsd;
-
+      const eldoNetUsd = s.targetSellUsd * (1 - s.eldoradoFeePct / 100);
       const flat = s.useFlatFee ? cfg.skrillFlatFee : 0;
-      const skrillPct = cfg.skrillFeePct / 100;
-      const skrillFeeUsd = eldoNetUsd > 0 ? eldoNetUsd * skrillPct + flat : 0;
+      const skrillFeeUsd = eldoNetUsd > 0 ? eldoNetUsd * (cfg.skrillFeePct / 100) + flat : 0;
       const skrillBalUsd = eldoNetUsd - skrillFeeUsd;
-
-      const skrillConvertedMyr = skrillBalUsd * cfg.skrillFxRate;
-      const bankPct = cfg.bankFeePct / 100;
-      const bankFeeMyr = skrillConvertedMyr > 0
-        ? Math.max(skrillConvertedMyr * bankPct, flat === 0 ? 0 : cfg.minBankFee)
-        : (flat === 0 ? 0 : cfg.minBankFee);
-      const finalCimbMyr = skrillConvertedMyr - bankFeeMyr;
-      const finalCimbUsd = cfg.usdToMyr > 0 ? finalCimbMyr / cfg.usdToMyr : 0;
-
-      const profitMyr = finalCimbMyr - buyMyr;
-      const profitUsd = cfg.usdToMyr > 0 ? profitMyr / cfg.usdToMyr : 0;
+      const convMyr = skrillBalUsd * cfg.skrillFxRate;
+      const bankFeeMyr = convMyr > 0 ? Math.max(convMyr * (cfg.bankFeePct / 100), flat === 0 ? 0 : cfg.minBankFee) : 0;
+      const finalMyr = convMyr - bankFeeMyr;
+      const profitMyr = finalMyr - buyMyr;
       const roiPct = buyMyr > 0 ? (profitMyr / buyMyr) * 100 : 0;
-
-      const denom = cfg.skrillFxRate * (1 - skrillPct) * (1 - eldoPct);
-      const breakEvenUsd = denom > 0 ? (buyMyr / denom) : 0;
-
-      let verdict = { text: 'LOSS (DO NOT BUY)', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
-      if (roiPct >= 25) verdict = { text: 'BUY (STRONG PROFIT ≥ 25%)', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
-      else if (roiPct >= 15) verdict = { text: 'BUY (MODERATE PROFIT ≥ 15%)', cls: 'bg-teal-500/20 text-teal-300 border-teal-500/40' };
-      else if (roiPct > 0) verdict = { text: 'MARGIN THIN (< 15%)', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
-
-      const stageRow = (stage, title, feeLabel, resultUsd, resultMyr, resultIdr, accent = 'border-slate-700') => `
-        <div class="rounded-xl bg-slate-900/70 border ${accent} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">${stage}</div>
-            <div class="text-sm font-semibold text-white mt-0.5">${title}</div>
-            <div class="text-xs text-amber-300/90 mt-0.5">${feeLabel}</div>
-          </div>
-          <div class="text-left sm:text-right font-mono space-y-0.5">
-            <div class="text-sm font-bold text-white">${fmtUsd(resultUsd)}</div>
-            <div class="text-xs font-semibold text-teal-300">${fmtMyr(resultMyr)}</div>
-            <div class="text-[11px] text-slate-400">${fmtIdr(resultIdr)}</div>
-          </div>
-        </div>
-      `;
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <section class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-4 shadow-xl shadow-black/25">
-            <div>
-              <h2 class="text-base font-bold text-white">Pre-Trade Deal Inputs</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Test a flip before buying to check true net profit after all 4 fee stages.</p>
-            </div>
-
+          <section class="lg:col-span-5 panel rounded-xl p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-white">Deal Simulator</h2>
             <div class="space-y-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Item / Skin Name</label>
-                <input id="simItemName" type="text" value="${escapeHtml(s.itemName)}" class="input-cell w-full rounded-xl px-3 py-2 text-sm" />
+              <div><label class="block text-[11px] text-zinc-500 mb-1">Item Name</label><input id="simItemName" type="text" value="${escapeHtml(s.itemName)}" class="form-input w-full px-3 py-2 text-xs" /></div>
+              <div><label class="block text-[11px] text-zinc-500 mb-1">Buy Price (IDR)</label><input id="simBuyIdr" type="number" step="1000" value="${s.buyPriceIdr}" class="form-input w-full px-3 py-2 text-xs font-mono tabular" /><div class="text-[11px] text-zinc-500 mt-1 font-mono">≈ ${fmtMyr(buyMyr)}</div></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-[11px] text-zinc-500 mb-1">Target Sell (USD)</label><input id="simSellUsd" type="number" step="0.01" value="${s.targetSellUsd}" class="form-input w-full px-3 py-2 text-xs font-mono tabular" /></div>
+                <div><label class="block text-[11px] text-zinc-500 mb-1">Eldorado Fee %</label><input id="simEldoFee" type="number" step="0.1" value="${s.eldoradoFeePct}" class="form-input w-full px-3 py-2 text-xs font-mono tabular" /></div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Buy Price (IDR)</label>
-                <input id="simBuyIdr" type="number" step="1000" value="${s.buyPriceIdr}" class="input-cell w-full rounded-xl px-3 py-2 text-sm font-mono font-semibold" />
-                <p class="text-[11px] text-slate-400 mt-1 font-mono">≈ ${fmtMyr(buyMyr)} &bull; ${fmtUsd(buyUsd)}</p>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Target Listing Price (USD)</label>
-                <input id="simSellUsd" type="number" step="0.01" value="${s.targetSellUsd}" class="input-cell w-full rounded-xl px-3 py-2 text-sm font-mono font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Eldorado Seller Fee %</label>
-                <input id="simEldoFee" type="number" step="0.1" value="${s.eldoradoFeePct}" class="input-cell w-full rounded-xl px-3 py-2 text-sm font-mono font-semibold" />
-              </div>
-              <div class="flex items-center justify-between rounded-xl bg-slate-900/70 border border-slate-800 p-3">
-                <div>
-                  <div class="text-xs font-semibold text-white">Skrill Flat Fee ($${fmtNum(cfg.skrillFlatFee, 2)})</div>
-                  <div class="text-[11px] text-slate-400">${s.useFlatFee ? 'Single cashout ($1 flat + min RM fee)' : 'Batched ($0 flat + % bank fee)'}</div>
-                </div>
-                <input id="simFlatToggle" type="checkbox" ${s.useFlatFee ? 'checked' : ''} class="w-5 h-5 accent-teal-500 cursor-pointer" />
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4 space-y-3 mt-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Feasibility Verdict</span>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${verdict.cls}">${verdict.text}</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                  <div class="text-[10px] uppercase tracking-wider text-slate-400">True Net Profit</div>
-                  <div class="text-lg font-extrabold font-mono ${profitColor(profitMyr)}">${fmtMyr(profitMyr)}</div>
-                  <div class="text-xs font-mono text-slate-400">${fmtUsd(profitUsd)}</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-[10px] uppercase tracking-wider text-slate-400">True ROI %</div>
-                  <div class="text-2xl font-extrabold font-mono ${profitColor(roiPct)}">${fmtPct(roiPct)}</div>
-                </div>
-              </div>
-              <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Break-Even Listing (USD, Batch)</span>
-                <span class="text-sm font-mono font-bold text-teal-300">${fmtUsd(breakEvenUsd)}</span>
-              </div>
+              <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
+                <input id="simFlatToggle" type="checkbox" ${s.useFlatFee?'checked':''} class="w-3.5 h-3.5 accent-teal-500" />
+                Include single cashout flat fees ($${fmtNum(cfg.skrillFlatFee, 2)} + RM ${fmtNum(cfg.minBankFee, 2)} min)
+              </label>
             </div>
           </section>
 
-          <section class="lg:col-span-8 glass-card rounded-2xl p-5 space-y-3.5 shadow-xl shadow-black/25">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
-              <div>
-                <h2 class="text-base font-bold text-white">4-Stage Payout Waterfall</h2>
-                <p class="text-xs text-slate-400">Exact breakdown for <span class="text-teal-300 font-semibold">${escapeHtml(s.itemName)}</span> from listing to CIMB Bank deposit.</p>
-              </div>
-              <span class="text-xs font-mono px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
-                Listing: ${fmtUsd(s.targetSellUsd)}
-              </span>
+          <section class="lg:col-span-7 panel rounded-xl p-5 flex flex-col justify-between gap-5">
+            <div class="space-y-3 text-xs">
+              <h2 class="text-sm font-semibold text-white">Payout Breakdown</h2>
+              <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-400">Eldorado Net</span><span class="font-mono tabular text-zinc-200">${fmtUsd(eldoNetUsd)}</span></div>
+              <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-400">Skrill Fee</span><span class="font-mono tabular text-zinc-400">-${fmtUsd(skrillFeeUsd)}</span></div>
+              <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-400">Converted MYR (× ${fmtNum(cfg.skrillFxRate, 4)})</span><span class="font-mono tabular text-zinc-200">${fmtMyr(convMyr)}</span></div>
+              <div class="flex justify-between py-2 border-b border-zinc-800/70"><span class="text-zinc-400">CIMB Bank Fee</span><span class="font-mono tabular text-zinc-400">-${fmtMyr(bankFeeMyr)}</span></div>
+              <div class="flex justify-between py-2"><span class="text-zinc-200 font-medium">Final CIMB Deposit</span><span class="font-mono tabular font-semibold text-white">${fmtMyr(finalMyr)}</span></div>
             </div>
-
-            ${stageRow(
-              'Stage 1',
-              'Eldorado Seller Fee → Eldorado Net Balance',
-              `Fee: -${fmtNum(s.eldoradoFeePct, 1)}% (-${fmtUsd(eldoFeeUsd)})`,
-              eldoNetUsd,
-              eldoNetUsd * cfg.usdToMyr,
-              eldoNetUsd * cfg.usdToIdr
-            )}
-            ${stageRow(
-              'Stage 2',
-              'Eldorado → Skrill Fee → Skrill USD Balance',
-              `Fee: -${fmtNum(cfg.skrillFeePct, 1)}% - ${fmtUsd(flat)} flat (-${fmtUsd(skrillFeeUsd)})`,
-              skrillBalUsd,
-              skrillBalUsd * cfg.usdToMyr,
-              skrillBalUsd * cfg.usdToIdr
-            )}
-            ${stageRow(
-              'Stage 3',
-              `Skrill Applied FX Rate (${fmtNum(cfg.skrillFxRate, 4)}) → Converted MYR`,
-              `Hidden FX spread vs Mid (${fmtNum(cfg.usdToMyr, 4)})`,
-              skrillBalUsd,
-              skrillConvertedMyr,
-              skrillConvertedMyr * myrToIdr
-            )}
-            ${stageRow(
-              'Stage 4',
-              'Bank Withdrawal Fee → FINAL CIMB BANK DEPOSIT',
-              `Gross MYR (${fmtMyr(skrillConvertedMyr)}) - Bank Fee (${fmtMyr(bankFeeMyr)})`,
-              finalCimbUsd,
-              finalCimbMyr,
-              finalCimbMyr * myrToIdr,
-              'border-teal-500/60 bg-teal-500/5'
-            )}
+            <div class="pt-4 border-t border-zinc-800 flex items-end justify-between">
+              <div><div class="text-[11px] text-zinc-500">True Net Profit</div><div class="text-3xl font-semibold font-mono tabular ${profitColor(profitMyr)}">${fmtMyr(profitMyr)}</div></div>
+              <div class="text-right"><div class="text-[11px] text-zinc-500">ROI</div><div class="text-xl font-semibold font-mono tabular ${profitColor(roiPct)}">${fmtPct(roiPct)}</div></div>
+            </div>
           </section>
         </div>
       `;
@@ -1905,169 +1179,59 @@
 
     function bindSimulatorEvents() {
       const s = state.simulator;
-      document.getElementById('simItemName').addEventListener('change', (e) => {
-        s.itemName = e.target.value;
-        saveState();
-        renderActiveTab();
-      });
-      document.getElementById('simBuyIdr').addEventListener('input', (e) => {
-        s.buyPriceIdr = parseFloat(e.target.value) || 0;
-        saveState();
-        renderActiveTab();
-      });
-      document.getElementById('simSellUsd').addEventListener('input', (e) => {
-        s.targetSellUsd = parseFloat(e.target.value) || 0;
-        saveState();
-        renderActiveTab();
-      });
-      document.getElementById('simEldoFee').addEventListener('input', (e) => {
-        s.eldoradoFeePct = parseFloat(e.target.value) || 0;
-        saveState();
-        renderActiveTab();
-      });
-      document.getElementById('simFlatToggle').addEventListener('change', (e) => {
-        s.useFlatFee = e.target.checked;
-        saveState();
-        renderActiveTab();
-      });
+      document.getElementById('simItemName').addEventListener('change', e => { s.itemName = e.target.value; saveState(); });
+      document.getElementById('simBuyIdr').addEventListener('input', e => { s.buyPriceIdr = parseFloat(e.target.value) || 0; saveState(); renderActiveTab(); });
+      document.getElementById('simSellUsd').addEventListener('input', e => { s.targetSellUsd = parseFloat(e.target.value) || 0; saveState(); renderActiveTab(); });
+      document.getElementById('simEldoFee').addEventListener('input', e => { s.eldoradoFeePct = parseFloat(e.target.value) || 0; saveState(); renderActiveTab(); });
+      document.getElementById('simFlatToggle').addEventListener('change', e => { s.useFlatFee = e.target.checked; saveState(); renderActiveTab(); });
     }
 
-    // --- TAB 6: CIMB BANK & BATCH CASHOUT ---
+    // --- CASHOUT ---
     function renderCimbTab() {
-      const cfg = state.config;
-      const skrillPct = cfg.skrillFeePct / 100;
-      const bankPct = cfg.bankFeePct / 100;
-
-      const csStart = 100.00;
-      const csSkrillFee = csStart * skrillPct + cfg.skrillFlatFee;
-      const csSkrillUsd = csStart - csSkrillFee;
-      const csGrossMyr = csSkrillUsd * cfg.skrillFxRate;
-      const csBankFee = Math.max(csGrossMyr * bankPct, cfg.minBankFee);
-      const csFinalMyr = csGrossMyr - csBankFee;
-
-      function calcBatchScenario(name, batchUsd, numBatches) {
-        const skrillUsdPer = Math.max(0, batchUsd - (batchUsd * skrillPct + cfg.skrillFlatFee));
-        const grossMyrPer = skrillUsdPer * cfg.skrillFxRate;
-        const bankFeePer = grossMyrPer > 0 ? Math.max(grossMyrPer * bankPct, cfg.minBankFee) : 0;
-        const netMyrPer = grossMyrPer - bankFeePer;
-
-        const totalGrossUsd = batchUsd * numBatches;
-        const totalSkrillUsd = skrillUsdPer * numBatches;
-        const totalGrossMyr = grossMyrPer * numBatches;
-        const totalBankFees = bankFeePer * numBatches;
-        const totalNetMyr = netMyrPer * numBatches;
-        const midValueMyr = totalGrossUsd * cfg.usdToMyr;
-        const effFeePct = midValueMyr > 0 ? ((midValueMyr - totalNetMyr) / midValueMyr) * 100 : 0;
-
-        return {
-          name,
-          batchLabel: numBatches === 1 ? fmtUsd(batchUsd) : `${fmtUsd(batchUsd)} × ${numBatches}`,
-          totalSkrillUsd,
-          totalGrossMyr,
-          totalBankFees,
-          totalNetMyr,
-          effFeePct,
-        };
-      }
-
-      const firstMonth = state.months[0];
-      const firstMonthTotals = firstMonth ? summarizeMonth(firstMonth.key) : { eldoradoNetUsd: 100 };
-      const firstNetUsd = firstMonthTotals.eldoradoNetUsd > 0 ? firstMonthTotals.eldoradoNetUsd : 100;
-
-      const scenarios = [
-        calcBatchScenario('Scenario 1: Withdraw 1 Skin at a time', 15, 6),
-        calcBatchScenario('Scenario 2: Withdraw in 2 Batches', 50, 2),
-        calcBatchScenario(`Scenario 3: Withdraw Current ${firstMonth ? firstMonth.label : 'Portfolio'} (1 Lump Sum)`, firstNetUsd, 1),
-        calcBatchScenario('Scenario 4: Accumulate $150 USD (Optimal Threshold)', 150, 1),
+      const cfg = state.config, skrillPct = cfg.skrillFeePct / 100, bankPct = cfg.bankFeePct / 100;
+      const calc = (name, batchUsd, n) => {
+        const sBal = batchUsd - (batchUsd * skrillPct + cfg.skrillFlatFee);
+        const gMyr = sBal * cfg.skrillFxRate;
+        const bFee = Math.max(gMyr * bankPct, cfg.minBankFee);
+        const net = (gMyr - bFee) * n;
+        const mid = batchUsd * n * cfg.usdToMyr;
+        return { name, label: n === 1 ? fmtUsd(batchUsd) : `${fmtUsd(batchUsd)} × ${n}`, fees: (bFee * n), net, eff: mid > 0 ? ((mid - net) / mid) * 100 : 0 };
+      };
+      const firstKey = state.months[0]?.key;
+      const firstNet = firstKey ? summarizeMonth(firstKey).eldoradoNetUsd : 0;
+      const rows = [
+        calc('Small cashouts (1 skin)', 15, 6),
+        calc('Medium batches', 50, 2),
+        calc(`Current ${state.months[0]?.label || 'Month'}`, firstNet > 0 ? firstNet : 100, 1),
+        calc('Optimal threshold ($150)', 150, 1),
       ];
-      const bestEff = Math.min(...scenarios.map((x) => x.effFeePct));
-
       return `
-        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/25">
-          <div class="px-5 py-4 border-b border-slate-800">
-            <h2 class="text-base font-bold text-white">Case Study: Why a $100.00 Eldorado Withdrawal Becomes ${fmtMyr(csFinalMyr)} in CIMB Bank</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Live step-by-step fee trace linked dynamically to your top-bar rates.</p>
+        <section class="panel rounded-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-zinc-800/80">
+            <h2 class="text-sm font-semibold text-white">Batch Withdrawal Comparison</h2>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Waiting to pool sales together reduces flat Skrill ($${fmtNum(cfg.skrillFlatFee, 2)}) and CIMB min (RM ${fmtNum(cfg.minBankFee, 2)}) fee drag.</p>
           </div>
           <div class="overflow-x-auto table-scroll">
-            <table class="w-full text-sm text-left border-collapse">
+            <table class="w-full text-xs text-left border-collapse">
               <thead>
-                <tr class="bg-slate-900 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                  <th class="py-3 px-5">Step</th>
-                  <th class="py-3 px-5">Calculation / Rule</th>
-                  <th class="py-3 px-5 text-right">Amount</th>
+                <tr class="text-[11px] text-zinc-500 border-b border-zinc-800/80">
+                  <th class="py-3 px-5 font-medium">Strategy</th>
+                  <th class="py-3 px-4 font-medium text-right">Batch</th>
+                  <th class="py-3 px-4 font-medium text-right">Bank Fees</th>
+                  <th class="py-3 px-4 font-medium text-right">Net CIMB</th>
+                  <th class="py-3 px-5 font-medium text-right">Effective Fee %</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-800/70">
-                <tr>
-                  <td class="py-3 px-5 font-medium text-white">1. Eldorado Balance Withdrawn</td>
-                  <td class="py-3 px-5 text-slate-400 text-xs">Starting payout request to Skrill</td>
-                  <td class="py-3 px-5 text-right font-mono font-bold text-white">${fmtUsd(csStart)}</td>
-                </tr>
-                <tr>
-                  <td class="py-3 px-5 font-medium text-white">2. Less: Skrill Gateway Fee</td>
-                  <td class="py-3 px-5 text-slate-400 text-xs font-mono">${fmtNum(cfg.skrillFeePct, 1)}% + ${fmtUsd(cfg.skrillFlatFee)} flat</td>
-                  <td class="py-3 px-5 text-right font-mono text-amber-300">-${fmtUsd(csSkrillFee)}</td>
-                </tr>
-                <tr>
-                  <td class="py-3 px-5 font-medium text-white">3. Skrill USD Received</td>
-                  <td class="py-3 px-5 text-slate-400 text-xs">Net USD available in Skrill wallet</td>
-                  <td class="py-3 px-5 text-right font-mono text-slate-200">${fmtUsd(csSkrillUsd)}</td>
-                </tr>
-                <tr>
-                  <td class="py-3 px-5 font-medium text-white">4. Converted to MYR (Gross)</td>
-                  <td class="py-3 px-5 text-slate-400 text-xs font-mono">× ${fmtNum(cfg.skrillFxRate, 4)} Skrill FX Rate</td>
-                  <td class="py-3 px-5 text-right font-mono text-slate-200">${fmtMyr(csGrossMyr)}</td>
-                </tr>
-                <tr>
-                  <td class="py-3 px-5 font-medium text-white">5. Less: CIMB Bank Withdrawal Fee</td>
-                  <td class="py-3 px-5 text-slate-400 text-xs font-mono">MAX(${fmtNum(cfg.bankFeePct, 2)}% × ${fmtMyr(csGrossMyr)}, RM ${fmtNum(cfg.minBankFee, 2)})</td>
-                  <td class="py-3 px-5 text-right font-mono text-amber-300">-${fmtMyr(csBankFee)}</td>
-                </tr>
-                <tr class="bg-teal-500/10">
-                  <td class="py-3.5 px-5 font-bold text-teal-300">6. Final Cash Deposited in CIMB Bank</td>
-                  <td class="py-3.5 px-5 text-teal-200/80 text-xs">Net deposited amount</td>
-                  <td class="py-3.5 px-5 text-right font-mono text-lg font-extrabold text-teal-300">${fmtMyr(csFinalMyr)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="glass-card rounded-2xl overflow-hidden shadow-xl shadow-black/25">
-          <div class="px-5 py-4 border-b border-slate-800">
-            <h2 class="text-base font-bold text-white">Dynamic Batching Strategy Comparison</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Comparing small frequent withdrawals vs. optimal lump-sum batching.</p>
-          </div>
-          <div class="overflow-x-auto table-scroll">
-            <table class="w-full text-xs sm:text-sm text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-900 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                  <th class="py-3 px-4">Scenario</th>
-                  <th class="py-3 px-4 text-right">Batch Size ($)</th>
-                  <th class="py-3 px-4 text-right">Skrill USD Received</th>
-                  <th class="py-3 px-4 text-right">Gross Converted (MYR)</th>
-                  <th class="py-3 px-4 text-right">Total Bank Fees (RM)</th>
-                  <th class="py-3 px-4 text-right text-teal-300">Net Cash in CIMB (MYR)</th>
-                  <th class="py-3 px-4 text-right">Effective Fee %</th>
-                  <th class="py-3 px-4 text-right">Impact vs Best</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70">
-                ${scenarios.map((sc) => {
-                  const diff = sc.effFeePct - bestEff;
-                  return `
-                    <tr class="hover:bg-slate-800/25 transition">
-                      <td class="py-3 px-4 font-medium text-white">${sc.name}</td>
-                      <td class="py-3 px-4 text-right font-mono text-slate-300">${sc.batchLabel}</td>
-                      <td class="py-3 px-4 text-right font-mono text-slate-300">${fmtUsd(sc.totalSkrillUsd)}</td>
-                      <td class="py-3 px-4 text-right font-mono text-slate-300">${fmtMyr(sc.totalGrossMyr)}</td>
-                      <td class="py-3 px-4 text-right font-mono text-amber-300">${fmtMyr(sc.totalBankFees)}</td>
-                      <td class="py-3 px-4 text-right font-mono font-bold text-teal-300">${fmtMyr(sc.totalNetMyr)}</td>
-                      <td class="py-3 px-4 text-right font-mono font-semibold ${diff <= 0.05 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(sc.effFeePct)}</td>
-                      <td class="py-3 px-4 text-right font-mono text-xs ${diff <= 0.05 ? 'text-emerald-400 font-bold' : 'text-rose-300'}">${diff <= 0.05 ? 'Optimal' : `+${fmtPct(diff)} fee`}</td>
-                    </tr>
-                  `;
-                }).join('')}
+              <tbody class="divide-y divide-zinc-800/50">
+                ${rows.map(r => `
+                  <tr class="hover:bg-zinc-900/40">
+                    <td class="py-3 px-5 text-zinc-200">${escapeHtml(r.name)}</td>
+                    <td class="py-3 px-4 text-right font-mono tabular text-zinc-400">${r.label}</td>
+                    <td class="py-3 px-4 text-right font-mono tabular text-zinc-400">${fmtMyr(r.fees)}</td>
+                    <td class="py-3 px-4 text-right font-mono tabular font-medium text-white">${fmtMyr(r.net)}</td>
+                    <td class="py-3 px-5 text-right font-mono tabular text-zinc-300">${fmtPct(r.eff)}</td>
+                  </tr>
+                `).join('')}
               </tbody>
             </table>
           </div>
@@ -2075,9 +1239,6 @@
       `;
     }
 
-    // =========================================================================
-    // 7. INITIALIZATION
-    // =========================================================================
     function init() {
       syncTopBarInputs();
       bindTopBarEvents();
@@ -2085,12 +1246,7 @@
       bindNewMonthModal();
       renderNavTabs();
       renderActiveTab();
-
-      if (hasCloudCredentials()) {
-        setCloudStatus('synced', 'Cloud Ready');
-      } else {
-        setCloudStatus('offline', 'Offline / Local');
-      }
+      setCloudStatus(hasCloudCredentials() ? 'synced' : 'offline', hasCloudCredentials() ? 'Cloud Ready' : 'Local');
     }
 
     document.addEventListener('DOMContentLoaded', init);
